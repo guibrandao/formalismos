@@ -1,6 +1,6 @@
 # Projeto de Formalização em Isabelle da Disciplina de Formalismos Matemáticos da Computação
 
-Formalização em Isabelle/HOL de resultados do livro *Term Rewriting and All That*, de Franz Baader e Tobias Nipkow, com ênfase na confluência de sistemas ortogonais e paralelamente fechados (Capítulo 6). As provas seguem as do livro: a redução paralela é definida, como na Definição 6.3.7, pela contração simultânea de redexes num conjunto de posições paralelas.
+Formalização em Isabelle/HOL de resultados dos livros *Term Rewriting and All That*, de Franz Baader e Tobias Nipkow, e *Advanced Topics in Term Rewriting*, de Enno Ohlebusch. A parte de sistemas de redução abstratos (Capítulo 2, incluindo comutação e redução módulo) combina os dois livros; termos, álgebra universal, unificação e confluência seguem Baader e Nipkow. A ênfase está na confluência de sistemas ortogonais e paralelamente fechados (Capítulo 6). As provas seguem as dos livros; a redução paralela é definida, como na Definição 6.3.7, pela contração simultânea de redexes num conjunto de posições paralelas.
 
 ## Principais resultados
 
@@ -28,14 +28,16 @@ As teorias ficam em `thys/` (sessão `Formalismos`, sobre `HOL`):
 | `Reduction_Systems` | Sistemas de redução abstratos (Capítulo 2) |
 | `Partial_Orders` | Ordens |
 | `Multisets`, `Multisets_WF` | Naturais estendidos, multiconjuntos e boa fundação da extensão multiconjunto |
-| `Commutation` | Propriedade do diamante |
+| `Commutation` | Propriedade do diamante e comutação (Seção 2.4) |
+| `Reduction_Modulo` | Redução módulo uma equivalência (Ohlebusch, Seção 2.5) |
 | `Terms` | Termos, posições, substituições (Seção 3.1) |
 | `Term_Rewriting` | Relação de reescrita e sistemas de reescrita de termos |
+| `Universal_Algebra` | Lógica equacional, álgebras, álgebras livres e Teorema de Birkhoff (Seções 3.1–3.5) |
 | `Unification` | Unificadores mais gerais (Seção 4.5) |
 | `Confluence` | Pares críticos, linearidade, redução paralela e sistemas ortogonais (Seções 6.1–6.3) |
 | `Parallel_Closed` | Sistemas paralelamente fechados (Seção 6.4) |
 
-O documento `document/Formalismos Matemáticos.tex` apresenta as provas em português, indicando ao lado de cada enunciado o número no livro e o nome do fato na formalização, com link para o GitHub. Além das provas, explica a estratégia dos Teoremas 6.3.10 e 6.4.8: cortar o termo nas posições mais externas dos dois passos (`outermost`), fechar a bifurcação em cada pedaço (em que um dos passos contrai a raiz) e recombinar os resultados (`par_peak_outermost`), com figuras em TikZ.
+O documento `document/formalismos.pdf` apresenta, em português, os resultados de todas as teorias, organizados pelos capítulos do livro, com índice e bibliografia. Ele indica ao lado de cada enunciado o número no livro e o nome do fato na formalização, com link para o GitHub. Além das provas, explica a estratégia dos Teoremas 6.3.10 e 6.4.8: cortar o termo nas posições mais externas dos dois passos (`outermost`), fechar a bifurcação em cada pedaço (em que um dos passos contrai a raiz) e recombinar os resultados (`par_peak_outermost`), com figuras em TikZ.
 
 ## Como verificar
 
@@ -55,10 +57,22 @@ O arquivo `thys/ROOT` declara `document_files "root.tex"`, mas `thys/document/ro
 
 ## Como gerar o documento
 
+O documento fica em `document/`:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `formalismos.tex` | arquivo principal: título, resumo, sumário, capítulos e bibliografia |
+| `preambulo.tex` | pacotes, macros e ambientes de teoremas |
+| `capitulos/` | um arquivo por capítulo (`1-introducao.tex` … `5-confluencia.tex`) |
+| `referencias.bib` | referências (livros e bibliotecas do Isabelle) |
+| `estilo/` | modelo de documentos da UnB (`template-unb.sty` e logotipo) |
+| `isa_links.py`, `isa-links.tex` | gerador dos links para as teorias e o arquivo gerado |
+| `.latexmkrc` | configuração do `latexmk`: auxiliares em `build/`, PDF copiado para `formalismos.pdf` |
+
 ```sh
 cd document
 python3 isa_links.py        # atualiza isa-links.tex com os links para as teorias
-latexmk -pdf "Formalismos Matemáticos.tex"
+latexmk                     # gera formalismos.pdf
 ```
 
 Rode `isa_links.py` sempre que as teorias mudarem, para que os links apontem para as linhas corretas.

@@ -1,5 +1,7 @@
 session Formalismos = HOL +
   options [document = pdf, document_output = "output"]
+  sessions
+    "HOL-Library"
   theories
     "Relations"
     "Reduction_Systems"
@@ -7,8 +9,10 @@ session Formalismos = HOL +
     "Multisets"
     "Multisets_WF"
     "Commutation"
+    "Reduction_Modulo"
     "Terms"
     "Term_Rewriting"
+    "Universal_Algebra"
     "Unification"
     "Confluence"
     "Parallel_Closed"

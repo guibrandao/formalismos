@@ -1,0 +1,108 @@
+% Preâmbulo: pacotes, macros e ambientes de teoremas.
+%-----------------------PACKAGES----------------------------------------
+
+
+\usepackage[brazilian]{babel}
+%\usepackage[latin1]{inputenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lipsum}
+\usepackage{amsmath}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{amsfonts}
+\usepackage{multirow}
+\usepackage{wrapfig}
+%\usepackage{natbib}
+\usepackage{footnote}
+\usepackage{tikz}
+\usepackage{booktabs, ctable}
+\usepackage{enumerate}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amssymb}
+\usepackage{indentfirst}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+\usepackage{cleveref}
+\usepackage{estilo/template-unb}
+\graphicspath{{estilo/}}
+\setlength{\emergencystretch}{3em} % nomes longos de fatos em \texttt
+
+
+%-----------------------MACROS-------------------------------------------
+\newcommand{\vars}[1]{\mathcal{V}ars(#1)}
+\newcommand{\pos}[1]{\mathcal{P}os(#1)}
+\newcommand{\terms}[2]{\mathcal{T}(#1, #2)}
+\newcommand{\termpos}[1]{|_{#1}}
+\newcommand{\subpos}[2]{[#1]_{#2}}
+\newcommand{\dom}[1]{\mathcal{D}om(#1)}
+\newcommand{\parared}[2]{\rightrightarrows_{#1}^{#2}}
+% pares críticos
+\newcommand{\CP}[1]{\mathrm{CP}(#1)}
+% sistemas de redução abstratos
+\newcommand{\NF}{\mathrm{NF}}
+\newcommand{\nf}[1]{\mathrm{nf}(#1)}
+\newcommand{\redtree}[1]{\mathcal{T}(#1)}
+\newcommand{\join}{\mathrel{\downarrow}}
+% ordens e multiconjuntos
+\newcommand{\Ninf}{\mathbb{N}_\infty}
+\newcommand{\FM}[1]{\mathcal{FM}(#1)}
+\newcommand{\mul}{\succ_{\mathit{mul}}}
+\newcommand{\mstep}{\succ_{1}}
+\newcommand{\fms}[1]{[#1]}
+% redução módulo
+\newcommand{\Eeq}{\mathrel{\vdash\!\!\dashv}}
+\newcommand{\jmod}{\mathrel{\downarrow_{\sim}}}
+\newcommand{\lmm}[1]{\lVert #1 \rVert}
+% álgebra universal
+\newcommand{\alg}[1]{\mathcal{#1}}
+\newcommand{\convE}[1]{\mathrel{\stackrel{*}{\leftrightarrow}_{#1}}}
+
+% nome de um fato na formalização em Isabelle, com link para o GitHub
+% (os links são gerados por isa_links.py em isa-links.tex)
+\newcommand{\isadef}[2]{\expandafter\def\csname isa@\detokenize{#1}\endcsname{#2}}
+\InputIfFileExists{isa-links}{}{}
+% nomes longos podem quebrar a linha depois de "_"
+\makeatletter
+\DeclareUrlCommand\isaname{\def\UrlBreaks{\do\_}\urlstyle{tt}}
+\makeatother
+\newcommand{\isa}[1]{\textup{%
+  \ifcsname isa@\detokenize{#1}\endcsname
+    \href{\csname isa@\detokenize{#1}\endcsname}{\isaname{#1}}%
+  \else
+    \isaname{#1}%
+  \fi}}
+
+
+
+
+%-----------------------THEOREMS----------------------------------------
+\theoremstyle{definition}
+\newtheorem{definition}{Definição}[section]
+\newtheorem*{remark}{Observação}
+\theoremstyle{plain}
+\newtheorem{proposition}[definition]{Proposição}
+\newtheorem{theorem}[definition]{Teorema}
+\newtheorem{lemma}[definition]{Lema}
+\newtheorem{corollary}[definition]{Corolário}
+\newtheorem{fact}[definition]{Fato}
+\crefname{definition}{definição}{definições}
+\Crefname{definition}{Definição}{Definições}
+\crefname{remark}{observação}{observações}
+\Crefname{remark}{Observação}{Observações}
+\crefname{proposition}{proposição}{proposições}
+\Crefname{proposition}{Proposição}{Proposições}
+\crefname{theorem}{teorema}{teoremas}
+\Crefname{theorem}{Teorema}{Teoremas}
+\crefname{lemma}{lema}{lemas}
+\Crefname{lemma}{Lema}{Lemas}
+\crefname{corollary}{corolário}{corolários}
+\Crefname{corollary}{Corolário}{Corolários}
+\crefname{fact}{fato}{fatos}
+\Crefname{fact}{Fato}{Fatos}
+\renewenvironment{proof}{{\bfseries \noindent Demonstração:}}{\qed}
+\renewcommand{\qedsymbol}{$\blacksquare$}
+
+%-----------------------DOCUMENT----------------------------------------

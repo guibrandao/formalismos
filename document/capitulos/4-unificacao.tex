@@ -1,0 +1,59 @@
+%=======================================================================
+\section{Unificação (Cap. 4)}
+%=======================================================================
+
+	Para definir pares críticos precisamos saber que dois termos unificáveis têm um unificador mais geral. Esta seção, que segue a Seção 4.5 de~\cite{BN98}, prova esse fato.
+
+	Os pares críticos do Capítulo 6 são definidos por meio de unificadores mais gerais. Precisamos, portanto, de que todo problema de unificação solúvel tenha um unificador mais geral (Teorema 4.5.8). Como no livro, o argumento segue as regras de transformação Delete, Decompose, Orient e Eliminate; mas, como só nos interessa a existência, não definimos o algoritmo e provamos o resultado diretamente por indução.
+
+%-----------------------------------------------------------------------
+\subsection{Unificadores}
+%-----------------------------------------------------------------------
+
+	\begin{definition}[4.5.1; \isa{unifiers}, \isa{unifiable}, \isa{is_mgu}]
+		Um {\em problema de unificação} é um conjunto \(S = \{s_1 \stackrel{?}{=} t_1, \ldots, s_n \stackrel{?}{=} t_n\}\) de pares de termos. Uma substituição \(\sigma\) é um {\em unificador} de \(S\) se \(\sigma s_i = \sigma t_i\) para todo \(i\); \(S\) é {\em unificável} se tem algum unificador. Um unificador \(\theta\) de \(S\) é {\em mais geral} (mgu) se para todo unificador \(\tau\) de \(S\) existe \(\delta\) com \(\tau = \delta\theta\).
+	\end{definition}
+
+	Dois problemas com os mesmos unificadores têm, evidentemente, os mesmos mgus (\isa{is_mgu_cong}), e os unificadores não dependem da orientação das equações (\isa{unifiers_insert_swap}). Os dois lemas a seguir justificam as regras que tratam de variáveis: o primeiro é o {\em occurs check}, e o segundo mostra que a regra Eliminate preserva mgus.
+
+	\begin{lemma}[\isa{occurs_check}]
+		\label{uni:occurs}
+		Se \(x \in \vars{t}\) e \(t \neq x\), então \(\sigma(x) \neq \sigma t\) para toda substituição \(\sigma\).
+	\end{lemma}
+	\begin{proof}
+		Como \(x\) ocorre propriamente em \(t\), \(\sigma(x)\) ocorre propriamente em \(\sigma t\); logo \(\sigma(x)\) é estritamente menor que \(\sigma t\), e os dois são distintos.
+	\end{proof}
+
+	\begin{lemma}[Eliminate; \isa{is_mgu_eliminate}]
+		\label{uni:eliminate}
+		Sejam \(x \notin \vars{u}\), \(\rho := \{x \mapsto u\}\) e \(S\) um problema. Se \(\theta\) é mgu de \(\rho S := \{\rho s \stackrel{?}{=} \rho t \mid s \stackrel{?}{=} t \in S\}\), então \(\theta\rho\) é mgu de \(\{x \stackrel{?}{=} u\} \cup S\).
+	\end{lemma}
+	\begin{proof}
+		Por definição, \(\sigma\) unifica \(\rho S\) sse \(\sigma\rho\) unifica \(S\). Logo \(\theta\rho\) unifica \(S\) e, como \(\rho u = u\), também \(x \stackrel{?}{=} u\). Seja \(\tau\) outro unificador de \(\{x \stackrel{?}{=} u\} \cup S\). Como \(\tau(x) = \tau u\), temos \(\tau\rho = \tau\); assim \(\tau\) unifica \(\rho S\), e existe \(\delta\) com \(\tau = \delta\theta\). Portanto \(\tau = \tau\rho = \delta\theta\rho\).
+	\end{proof}
+
+%-----------------------------------------------------------------------
+\subsection{Existência de unificadores mais gerais}
+%-----------------------------------------------------------------------
+
+	Para um problema \(S\), sejam \(\vars{S}\) o conjunto das variáveis que ocorrem em \(S\) (\isa{eqs_vars}) e \(|S| := \sum_{s \stackrel{?}{=} t \in S}(|s| + |t| + 1)\) o seu tamanho (\isa{eqs_size}). Como na prova de terminação de Unify no livro, cada regra de transformação diminui o par \((|\vars{S}|, |S|)\) na ordem lexicográfica.
+
+	\begin{theorem}[4.5.8, existência; \isa{mgu_exists}]
+		\label{uni:4.5.8}
+		Todo problema de unificação finito e unificável tem um unificador mais geral.
+	\end{theorem}
+	\begin{proof}
+		Por indução bem fundada em \((|\vars{S}|, |S|)\), na ordem lexicográfica. Se \(S = \emptyset\), a identidade é um mgu. Caso contrário, escolhemos uma equação, \(S = \{s \stackrel{?}{=} t\} \cup S'\), e fixamos um unificador \(\sigma\) de \(S\). Conforme a forma de \(s\) e \(t\), aplicamos uma das regras do livro, obtendo um problema menor, unificável e com os mesmos mgus que \(S\) (a menos da composição com \(\rho\) em Eliminate):
+		\begin{itemize}
+			\item {\bf Delete}: se \(s = t\), então \(S'\) tem os mesmos unificadores que \(S\) e é menor; um mgu de \(S'\), dado pela hipótese de indução, é mgu de \(S\).
+			\item {\bf Decompose}: se \(s = f(s_1, \ldots, s_n)\) e \(t = g(t_1, \ldots, t_m)\), então \(\sigma s = \sigma t\) força \(f = g\) e \(n = m\). O problema \(\{s_1 \stackrel{?}{=} t_1, \ldots, s_n \stackrel{?}{=} t_n\} \cup S'\) tem as mesmas variáveis e os mesmos unificadores que \(S\), mas é menor; concluímos pela hipótese de indução.
+			\item {\bf Orient} e {\bf Eliminate}: se um dos lados é uma variável \(x\) e o outro é um termo \(u \neq x\), orientamos a equação como \(x \stackrel{?}{=} u\), o que não muda os unificadores. Como \(\sigma(x) = \sigma u\), o occurs check (\Cref{uni:occurs}) garante \(x \notin \vars{u}\). Seja \(\rho := \{x \mapsto u\}\). O problema \(\rho S'\) não contém \(x\), logo tem menos variáveis que \(S\), e é unificado por \(\sigma\), pois \(\sigma\rho = \sigma\). Pela hipótese de indução, ele tem um mgu \(\theta\), e pelo \Cref{uni:eliminate} \(\theta\rho\) é mgu de \(S\). \qedhere
+		\end{itemize}
+	\end{proof}
+
+	No Capítulo 6 o teorema é usado na seguinte forma.
+
+	\begin{corollary}[\isa{mgu_exists_pair}]
+		\label{uni:pair}
+		Se \(\sigma s = \sigma t\), então existem um mgu \(\theta\) de \(\{s \stackrel{?}{=} t\}\) e uma substituição \(\delta\) com \(\sigma = \delta\theta\).
+	\end{corollary}

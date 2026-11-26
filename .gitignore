@@ -1,7 +1,16 @@
-# Editor backups
+# Backups de editores (jEdit, Emacs, Vim)
 *~
+\#*\#
+.#*
+*.swp
+*.orig
 
-# LaTeX build artifacts
+# Isabelle: saída da sessão (document_output = "output" no ROOT)
+thys/output/
+thys/browser_info/
+
+# LaTeX: auxiliares do latexmk (o PDF final document/formalismos.pdf é versionado)
+document/build/
 *.aux
 *.log
 *.fls
@@ -11,3 +20,14 @@
 *.toc
 *.bbl
 *.blg
+
+# Python
+__pycache__/
+*.pyc
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Configurações locais do Claude Code
+.claude/settings.local.json

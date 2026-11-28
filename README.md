@@ -1,43 +1,48 @@
 # Projeto de Formalização em Isabelle da Disciplina de Formalismos Matemáticos da Computação
 
-Formalização em Isabelle/HOL de resultados dos livros *Term Rewriting and All That*, de Franz Baader e Tobias Nipkow, e *Advanced Topics in Term Rewriting*, de Enno Ohlebusch. A parte de sistemas de redução abstratos (Capítulo 2, incluindo comutação e redução módulo) combina os dois livros; termos, álgebra universal, unificação e confluência seguem Baader e Nipkow. A ênfase está na confluência de sistemas ortogonais e paralelamente fechados (Capítulo 6). As provas seguem as dos livros; a redução paralela é definida, como na Definição 6.3.7, pela contração simultânea de redexes num conjunto de posições paralelas.
+Formalização em Isabelle/HOL de resultados dos livros *Term Rewriting and All That*, de Franz Baader e Tobias Nipkow, e *Advanced Topics in Term Rewriting*, de Enno Ohlebusch. A parte de sistemas de redução abstratos (Capítulo 2, incluindo comutação e redução módulo uma equivalência) combina os dois livros; termos e álgebra universal (Capítulo 3), relações de reescrita e unificação (Capítulo 4) e confluência (Capítulo 6) seguem Baader e Nipkow, culminando no Teorema de Birkhoff, na confluência de sistemas ortogonais e no Teorema do Fecho Paralelo de Huet.
 
 ## Principais resultados
 
-| Livro | Resultado | Nome na formalização |
+| Referência | Resultado | Nome na formalização |
 |---|---|---|
-| Fato 6.3.8 | `→ ⊆ ⇉ ⊆ →*` | `rstep_subset_par_rstep`, `par_rstep_subset_rtrancl` |
-| Lema 6.4.1 | `⇉` é fechada por contextos paralelos | `par_rstep_parallel_ctxt` |
-| Lema 6.4.2 | `σ(x) ⇉ τ(x)` para `x ∈ Var(t)` implica `σ(t) ⇉ τ(t)`; `⇉` é fechada por substituições | `par_rstep_subst`, `par_rstep_at_subst` |
-| Lema 6.4.3 | Decomposição de um passo paralelo ao longo de posições paralelas | `par_rstep_at_decompose` |
-| Lema 6.4.4 | Lema dos movimentos paralelos | `par_rstep_at_linear` |
-| Teorema 6.3.10 | Em um SRT ortogonal, `⇉` tem a propriedade do diamante | `orthogonal_par_rstep_diamond` |
-| Corolário 6.3.11 | Todo SRT ortogonal é confluente | `orthogonal_imp_confluent` |
-| Teorema 6.4.8 | Teorema do fecho paralelo (Huet) | `parallel_closure_theorem` |
-| Corolário 6.4.9 | Todo SRT linear à esquerda e paralelamente fechado é confluente | `left_linear_parallel_closed_imp_confluent` |
-
-Também estão formalizados o Lema dos Pares Críticos (6.2.3), o Teorema dos Pares Críticos (6.2.4), o Lema da Confluência Forte (6.3.3) e a existência de unificadores mais gerais (Teorema 4.5.8).
+| Cap. 2 (König) | Lema de König: em uma relação finitamente ramificada e acíclica, terminação equivale à finitude das árvores de redução | `Konig` |
+| Lema 2.7.2 (Newman) | Lema de Newman: toda relação terminante e localmente confluente é Church–Rosser (confluente) | `newman_lemma` |
+| Teorema 2.3.12 | Boa fundação (e ordem parcial) da extensão multiconjunto `≻_mul` | `well_founded_mul_ext`, `mul_ext_partial_ordering` |
+| Lemas 2.4.4, 2.4.7 | Lema de Hindley–Rosen e Lema do pedido de Rosen para união de relações | `hindley_rosen`, `request_lemma` |
+| Ohlebusch 2.5.10, 2.5.11 | Comutação por reduções rotuladas e critério `SLCON_~ + SCOH_~ ⇒ CR_~` | `labelled_commutes_mod`, `SLCON_SCOH_imp_CR_mod` |
+| Ohlebusch 2.5.12 (Huet) | Terminação, confluência local e coerência local implicam Church–Rosser módulo `~` | `SN_LCON_LCOH_imp_CR_mod` |
+| Teorema 3.1.12 | Caracterização de `↔*_E` como menor fecho equacional e equivalência com `E ⊢ s ≈ t` | `conv_equational_closure`, `derivable_iff_conv` |
+| Teoremas 3.4.2, 3.5.6 | Liberdade da álgebra de termos `T(Σ, X)` e do quociente `T(Σ, X)/≈_E` na variedade `V(E)` | `term_algebra_free`, `free_quotient_free` |
+| Teorema 3.5.14 | Teorema de Birkhoff — completude da lógica equacional (`E ⊢ s ≈ t ⟺ E ⊨ s ≈ t`) | `birkhoff`, `derivable_iff_eq_theory` |
+| Teorema 4.5.8 | Existência de unificadores mais gerais (mgu) | `mgu_exists` |
+| Teorema 6.1.1 | Redução do problema da palavra para termos fechados à confluência de SRTs | `confluence_reduction` |
+| Lema 6.2.3; Teorema 6.2.4 | Lema e Teorema dos Pares Críticos | `critical_pair_lemma`, `critical_pair_theorem` |
+| Corolários 6.2.5, 6.2.6 | Critério de confluência por pares críticos e formas normais em SRTs terminantes | `terminating_confluent_iff_CP_joinable`, `terminating_confluent_iff_CP_normal_forms` |
+| Teorema 6.3.3 | Lema da Confluência Forte (Huet) | `strong_confluence_lemma` |
+| Teorema 6.3.10; Corolário 6.3.11 | Propriedade do diamante de `⇉` em SRTs ortogonais e confluência de todo SRT ortogonal | `orthogonal_par_rstep_diamond`, `orthogonal_imp_confluent` |
+| Teorema 6.4.8; Corolário 6.4.9 | Teorema do Fecho Paralelo (Huet) e confluência de SRTs lineares à esquerda e paralelamente fechados | `parallel_closure_theorem`, `left_linear_parallel_closed_imp_confluent` |
 
 ## Estrutura
 
-As teorias ficam em `thys/` (sessão `Formalismos`, sobre `HOL`):
+As teorias ficam em `thys/` (sessão `Formalismos`, sobre `HOL` e `HOL-Library`):
 
-| Teoria | Conteúdo |
-|---|---|
-| `Relations` | Relações binárias e composição |
-| `Reduction_Systems` | Sistemas de redução abstratos (Capítulo 2) |
-| `Partial_Orders` | Ordens |
-| `Multisets`, `Multisets_WF` | Naturais estendidos, multiconjuntos e boa fundação da extensão multiconjunto |
-| `Commutation` | Propriedade do diamante e comutação (Seção 2.4) |
-| `Reduction_Modulo` | Redução módulo uma equivalência (Ohlebusch, Seção 2.5) |
-| `Terms` | Termos, posições, substituições (Seção 3.1) |
-| `Term_Rewriting` | Relação de reescrita e sistemas de reescrita de termos |
-| `Universal_Algebra` | Lógica equacional, álgebras, álgebras livres e Teorema de Birkhoff (Seções 3.1–3.5) |
-| `Unification` | Unificadores mais gerais (Seção 4.5) |
-| `Confluence` | Pares críticos, linearidade, redução paralela e sistemas ortogonais (Seções 6.1–6.3) |
-| `Parallel_Closed` | Sistemas paralelamente fechados (Seção 6.4) |
+| Teoria | Conteúdo | Referência |
+|---|---|---|
+| `Relations` | Relações binárias, composição e fechos | — |
+| `Reduction_Systems` | Sistemas de redução abstratos | Cap. 2 |
+| `Partial_Orders` | Ordens | Cap. 2 |
+| `Multisets`, `Multisets_WF` | Naturais estendidos, multiconjuntos e boa fundação da extensão multiconjunto | Cap. 2 |
+| `Commutation` | Propriedade do diamante e comutação | Seção 2.4 |
+| `Reduction_Modulo` | Redução módulo uma equivalência | Ohlebusch, Seção 2.5 |
+| `Terms` | Termos, posições e substituições | Seção 3.1 |
+| `Term_Rewriting` | Relação de redução, relações de reescrita e SRTs | Seções 3.1, 4.2 |
+| `Universal_Algebra` | Lógica equacional, álgebras, álgebras livres e Teorema de Birkhoff | Seções 3.1–3.5 |
+| `Unification` | Existência de unificadores mais gerais | Seção 4.5 |
+| `Confluence` | Pares críticos, linearidade, redução paralela e sistemas ortogonais | Seções 6.1–6.4 |
+| `Parallel_Closed` | Sistemas paralelamente fechados | Seção 6.4 |
 
-O documento `document/formalismos.pdf` apresenta, em português, os resultados de todas as teorias, organizados pelos capítulos do livro, com índice e bibliografia. Ele indica ao lado de cada enunciado o número no livro e o nome do fato na formalização, com link para o GitHub. Além das provas, explica a estratégia dos Teoremas 6.3.10 e 6.4.8: cortar o termo nas posições mais externas dos dois passos (`outermost`), fechar a bifurcação em cada pedaço (em que um dos passos contrai a raiz) e recombinar os resultados (`par_peak_outermost`), com figuras em TikZ.
+O documento `document/formalismos.pdf` apresenta, em português, os resultados e provas de todas as teorias, organizados pelos capítulos do livro, com sumário, figuras em TikZ e bibliografia. Ao lado dos enunciados indica o número correspondente no livro e, nos resultados principais, o nome do fato na formalização, com link para o GitHub (assim como links para cada teoria na tabela da introdução). Na parte de confluência, a redução paralela é definida como na Definição 6.3.7 (contração simultânea num conjunto de posições paralelas), e os Teoremas 6.3.10 e 6.4.8 são provados cortando o termo nas posições mais externas dos dois passos (`outermost`), fechando a bifurcação em cada pedaço — em que um dos passos contrai a raiz — e recombinando os resultados (`par_peak_outermost`).
 
 ## Como verificar
 
@@ -47,13 +52,11 @@ Com o Isabelle2025-2 instalado, abra as teorias no Isabelle/jEdit:
 isabelle jedit -d thys thys/Parallel_Closed.thy
 ```
 
-Para verificar a sessão inteira em lote:
+Para verificar a sessão inteira em lote (desativando a geração de documento do Isabelle, já que `thys/ROOT` declara `document_files "root.tex"` sem `thys/document/root.tex` e o texto em LaTeX é mantido separadamente em `document/`):
 
 ```sh
-isabelle build -D thys
+isabelle build -o document=false -D thys
 ```
-
-O arquivo `thys/ROOT` declara `document_files "root.tex"`, mas `thys/document/root.tex` ainda não existe. Enquanto ele não for criado, o `isabelle build` falha antes de verificar as teorias; para contornar, remova a linha `document_files` (e o `root.tex` abaixo dela) do `ROOT`.
 
 ## Como gerar o documento
 

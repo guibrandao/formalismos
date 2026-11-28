@@ -29,7 +29,7 @@ next
   show ?case
   proof (cases "c = d")
     case True
-    then show ?thesis using bd step(2) by (metis UnI2 pair_in_Id_conv rtrancl.rtrancl_into_rtrancl)
+    then show ?thesis using bd step(2) by (auto intro: rtrancl_into_rtrancl)
   next
     case False
     then have "(c, d) \<in> \<^bold>\<rightarrow>" using cd by auto
@@ -626,6 +626,27 @@ lemma rule_vars: "(l, r) \<in> R \<Longrightarrow> vars r \<subseteq> vars l"
 lemma rule_lhs_not_Var: "(l, r) \<in> R \<Longrightarrow> l \<noteq> Var x"
   using rewrite_rules unfolding rewrite_rule_def by fastforce
 
+text \<open>Contractions at parallel positions commute in a single step.\<close>
+
+lemma parallel_redexes_commute:
+  assumes R1: "(l\<^sub>1, r\<^sub>1) \<in> R" and p1: "p\<^sub>1 \<in> poss s" "s |_ p\<^sub>1 = \<sigma>\<^sub>1 \<cdot> l\<^sub>1"
+    and R2: "(l\<^sub>2, r\<^sub>2) \<in> R" and p2: "p\<^sub>2 \<in> poss s" "s |_ p\<^sub>2 = \<sigma>\<^sub>2 \<cdot> l\<^sub>2"
+    and par: "p\<^sub>1 \<parallel> p\<^sub>2"
+  obtains u where "(s\<lbrakk>p\<^sub>1 \<leftarrow> \<sigma>\<^sub>1 \<cdot> r\<^sub>1\<rbrakk>, u) \<in> \<^bold>\<rightarrow>" and "(s\<lbrakk>p\<^sub>2 \<leftarrow> \<sigma>\<^sub>2 \<cdot> r\<^sub>2\<rbrakk>, u) \<in> \<^bold>\<rightarrow>"
+proof -
+  let ?t\<^sub>1 = "s\<lbrakk>p\<^sub>1 \<leftarrow> \<sigma>\<^sub>1 \<cdot> r\<^sub>1\<rbrakk>" and ?t\<^sub>2 = "s\<lbrakk>p\<^sub>2 \<leftarrow> \<sigma>\<^sub>2 \<cdot> r\<^sub>2\<rbrakk>"
+  have "(?t\<^sub>1, ?t\<^sub>1\<lbrakk>p\<^sub>2 \<leftarrow> \<sigma>\<^sub>2 \<cdot> r\<^sub>2\<rbrakk>) \<in> \<^bold>\<rightarrow>"
+    using par p1 p2
+    by (intro rstepI[OF R2 parallel_poss_replace_at]) (auto simp: parallel_subt_at_replace_at)
+  moreover have "(?t\<^sub>2, ?t\<^sub>2\<lbrakk>p\<^sub>1 \<leftarrow> \<sigma>\<^sub>1 \<cdot> r\<^sub>1\<rbrakk>) \<in> \<^bold>\<rightarrow>"
+    using parallel_sym[OF par] p1 p2
+    by (intro rstepI[OF R1 parallel_poss_replace_at]) (auto simp: parallel_subt_at_replace_at)
+  moreover have "?t\<^sub>1\<lbrakk>p\<^sub>2 \<leftarrow> \<sigma>\<^sub>2 \<cdot> r\<^sub>2\<rbrakk> = ?t\<^sub>2\<lbrakk>p\<^sub>1 \<leftarrow> \<sigma>\<^sub>1 \<cdot> r\<^sub>1\<rbrakk>"
+    by (rule parallel_replace_at_replace_at[OF par p1(1) p2(1)])
+  ultimately show ?thesis
+    using that by simp
+qed
+
 text \<open>Joinability is closed under substitutions and contexts.\<close>
 
 lemma joinable_ctxt_subst:
@@ -720,15 +741,10 @@ proof -
   then show ?thesis
   proof cases
     case par
-    have "(t\<^sub>1, t\<^sub>1\<lbrakk>p\<^sub>2 \<leftarrow> \<sigma>\<^sub>2 \<cdot> r\<^sub>2\<rbrakk>) \<in> \<^bold>\<rightarrow>"
-      unfolding t1 using par p1 p2
-      by (intro rstepI[OF R2 parallel_poss_replace_at]) (auto simp: parallel_subt_at_replace_at)
-    moreover have "(t\<^sub>2, t\<^sub>2\<lbrakk>p\<^sub>1 \<leftarrow> \<sigma>\<^sub>1 \<cdot> r\<^sub>1\<rbrakk>) \<in> \<^bold>\<rightarrow>"
-      unfolding t2 using parallel_sym[OF par] p1 p2
-      by (intro rstepI[OF R1 parallel_poss_replace_at]) (auto simp: parallel_subt_at_replace_at)
-    moreover have "t\<^sub>1\<lbrakk>p\<^sub>2 \<leftarrow> \<sigma>\<^sub>2 \<cdot> r\<^sub>2\<rbrakk> = t\<^sub>2\<lbrakk>p\<^sub>1 \<leftarrow> \<sigma>\<^sub>1 \<cdot> r\<^sub>1\<rbrakk>"
-      unfolding t1 t2 using parallel_replace_at_replace_at[OF par p1(1) p2(1)] .
-    ultimately show ?thesis by (metis joinableI r_into_rtrancl)
+    from parallel_redexes_commute[OF R1 p1 R2 p2 par] obtain u
+      where "(t\<^sub>1, u) \<in> \<^bold>\<rightarrow>" and "(t\<^sub>2, u) \<in> \<^bold>\<rightarrow>"
+      unfolding t1 t2 by blast
+    then show ?thesis by (meson joinableI r_into_rtrancl)
   next
     case below
     from nested_fork[OF R1 R2 p1 p2[unfolded below]] show ?thesis
@@ -771,11 +787,6 @@ text \<open>The content of Corollary 6.2.6: for a terminating TRS, confluence ho
   finitely many critical pairs up to renaming, and normal forms are computable, which yields
   the decision procedure.\<close>
 
-lemma nf_rtrancl_eq:
-  assumes "a \<rightarrow>\<^sup>* b" and "\<nexists>c. a \<rightarrow> c"
-  shows "a = b"
-  using assms by (induct rule: converse_rtrancl_induct) auto
-
 corollary terminating_confluent_iff_CP_normal_forms:
   assumes is_terminating
   shows "is_confluent \<longleftrightarrow>
@@ -783,16 +794,16 @@ corollary terminating_confluent_iff_CP_normal_forms:
 proof
   assume conf: is_confluent
   show "\<forall>(u, v) \<in> CP R. \<forall>u' v'. u' \<in> normal_form u \<longrightarrow> v' \<in> normal_form v \<longrightarrow> u' = v'"
-  proof (clarify)
+  proof clarify
     fix u v u' v' assume "(u, v) \<in> CP R" "u' \<in> normal_form u" "v' \<in> normal_form v"
     then obtain s where "s \<rightarrow> u" "s \<rightarrow> v" "u \<rightarrow>\<^sup>* u'" "v \<rightarrow>\<^sup>* v'"
-      and nf: "\<nexists>c. u' \<rightarrow> c" "\<nexists>c. v' \<rightarrow> c"
-      using CP_fork unfolding normal_form_def by blast
+      and nf: "u' \<in> NF(\<^bold>\<rightarrow>)" "v' \<in> NF(\<^bold>\<rightarrow>)"
+      using CP_fork unfolding normal_form_def normal_forms_wrt_def is_reducible_wrt_def by blast
     then have "s \<rightarrow>\<^sup>* u'" "s \<rightarrow>\<^sup>* v'" by auto
     then have "joinable u' v'"
       using conf unfolding is_confluent_def by (auto simp: rtrancl_converse)
-    then obtain w where "u' \<rightarrow>\<^sup>* w" "v' \<rightarrow>\<^sup>* w" by (rule joinableE)
-    then show "u' = v'" using nf nf_rtrancl_eq by metis
+    then obtain w where uw: "u' \<rightarrow>\<^sup>* w" and vw: "v' \<rightarrow>\<^sup>* w" by (rule joinableE)
+    from nf_star_eq[OF nf(1) uw] nf_star_eq[OF nf(2) vw] show "u' = v'" by simp
   qed
 next
   assume nfs: "\<forall>(u, v) \<in> CP R. \<forall>u' v'. u' \<in> normal_form u \<longrightarrow> v' \<in> normal_form v \<longrightarrow> u' = v'"
@@ -1008,15 +1019,10 @@ proof (intro allI impI)
   then show "strongly_joinable t\<^sub>1 t\<^sub>2"
   proof cases
     case par
-    have "(t\<^sub>1, t\<^sub>1\<lbrakk>p\<^sub>2 \<leftarrow> \<sigma>\<^sub>2 \<cdot> r\<^sub>2\<rbrakk>) \<in> \<^bold>\<rightarrow>"
-      unfolding t1 using par p1 p2
-      by (intro rstepI[OF R2 parallel_poss_replace_at]) (auto simp: parallel_subt_at_replace_at)
-    moreover have "(t\<^sub>2, t\<^sub>2\<lbrakk>p\<^sub>1 \<leftarrow> \<sigma>\<^sub>1 \<cdot> r\<^sub>1\<rbrakk>) \<in> \<^bold>\<rightarrow>"
-      unfolding t2 using parallel_sym[OF par] p1 p2
-      by (intro rstepI[OF R1 parallel_poss_replace_at]) (auto simp: parallel_subt_at_replace_at)
-    moreover have "t\<^sub>1\<lbrakk>p\<^sub>2 \<leftarrow> \<sigma>\<^sub>2 \<cdot> r\<^sub>2\<rbrakk> = t\<^sub>2\<lbrakk>p\<^sub>1 \<leftarrow> \<sigma>\<^sub>1 \<cdot> r\<^sub>1\<rbrakk>"
-      unfolding t1 t2 using parallel_replace_at_replace_at[OF par p1(1) p2(1)] .
-    ultimately show ?thesis by (metis strongly_joinable_common_reduct UnI1)
+    from parallel_redexes_commute[OF R1 p1 R2 p2 par] obtain u
+      where "(t\<^sub>1, u) \<in> \<^bold>\<rightarrow>" and "(t\<^sub>2, u) \<in> \<^bold>\<rightarrow>"
+      unfolding t1 t2 by blast
+    then show ?thesis by (meson strongly_joinable_common_reduct UnI1)
   next
     case below
     show ?thesis
@@ -1292,9 +1298,6 @@ qed
 
 text \<open>Replacing at all variable positions of \<open>t\<close> in an instance \<open>\<sigma>(t)\<close>.\<close>
 
-definition var_poss :: "('f, 'v) term \<Rightarrow> pos set" where
-  "var_poss t = {p \<in> poss t. \<exists>x. t |_ p = Var x}"
-
 lemma var_poss_Var [simp]: "var_poss (Var x) = {[]}"
   by (auto simp: var_poss_def)
 
@@ -1470,12 +1473,16 @@ lemma replace_at_set_replace_par:
   assumes "parallel_set P" and "P \<subseteq> poss s"
   shows "s\<lbrakk>p \<in> P \<leftarrow> t p\<rbrakk> = replace_par s P t"
 proof -
+  define ps where "ps = (SOME ps. distinct ps \<and> set ps = P)"
   have "finite P" using assms(2) by (rule finite_subset) simp
-  then have "\<exists>ps. distinct ps \<and> set ps = P" by (metis finite_distinct_list)
-  then have "distinct (SOME ps. distinct ps \<and> set ps = P) \<and> set (SOME ps. distinct ps \<and> set ps = P) = P"
-    by (rule someI_ex)
-  then show ?thesis
-    unfolding replace_at_set_def using assms replace_at_list_replace_par by metis
+  then have "\<exists>ps. distinct ps \<and> set ps = P" by (meson finite_distinct_list)
+  then have ps: "distinct ps \<and> set ps = P"
+    unfolding ps_def by (rule someI_ex)
+  have "s\<lbrakk>p \<in> P \<leftarrow> t p\<rbrakk> = replace_at_list s (map (\<lambda>p. (p, t p)) ps)"
+    by (simp add: replace_at_set_def ps_def)
+  also have "\<dots> = replace_par s P t"
+    using ps assms by (simp add: replace_at_list_replace_par)
+  finally show ?thesis .
 qed
 
 text \<open>The order of the replacements in \<open>s[t\<^sub>p]\<^sub>p\<^sub>\<in>\<^sub>P\<close> does not matter.\<close>

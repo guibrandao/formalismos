@@ -10,12 +10,12 @@
 
 	Termos são construídos a partir de variáveis e de símbolos de função, cada um com um número fixo de argumentos.
 
-	\begin{definition}[3.1.1, 3.1.2; \isa{terms}]
+	\begin{definition}[3.1.1, 3.1.2]
 		Uma {\em assinatura} \(\Sigma\) é um conjunto de símbolos de função, cada um com uma aridade \(n \geq 0\). Dado um conjunto de variáveis \(X\) disjunto de \(\Sigma\), o conjunto \(\terms{\Sigma}{X}\) dos {\em \(\Sigma\)-termos sobre \(X\)} é o menor conjunto tal que \(X \subseteq \terms{\Sigma}{X}\) e \(f(s_1, \ldots, s_n) \in \terms{\Sigma}{X}\) sempre que \(f \in \Sigma\) tem aridade \(n\) e \(s_1, \ldots, s_n \in \terms{\Sigma}{X}\).
 	\end{definition}
 
 	\begin{remark}
-		Na formalização, uma assinatura é um conjunto de pares \((f, n)\), e os termos são o tipo de dados \texttt{term}, com construtores \texttt{Var} e \texttt{Fun}, que contém os termos sobre {\em todos} os símbolos, sem verificação de aridade; \(\terms{\Sigma}{X}\) é o subconjunto indutivo \isa{terms}. Como quase nenhum resultado depende da assinatura, eles são enunciados para todos os termos. As posições de argumento começam em \(0\), e não em \(1\), para coincidir com a indexação de listas.
+		Na formalização, uma assinatura é um conjunto de pares \((f, n)\), e os termos são o tipo de dados \texttt{term}, com construtores \texttt{Var} e \texttt{Fun}, que contém os termos sobre {\em todos} os símbolos, sem verificação de aridade; \(\terms{\Sigma}{X}\) é o subconjunto indutivo \texttt{terms}. Como quase nenhum resultado depende da assinatura, eles são enunciados para todos os termos. As posições de argumento começam em \(0\), e não em \(1\), para coincidir com a indexação de listas.
 	\end{remark}
 
 %-----------------------------------------------------------------------
@@ -24,36 +24,36 @@
 
 	Para falar de partes de um termo, endereçamos cada subtermo pelo caminho que leva da raiz até ele.
 
-	\begin{definition}[3.1.3; \isa{poss}, \isa{prefix_le}, \isa{parallel}, \isa{term_size}, \isa{subt_at}, \isa{replace_at}, \isa{vars}, \isa{var_poss}]
-		Sejam \(\Sigma\) uma assinatura, \(X\) um conjunto de variáveis disjuntas de \(\Sigma\) e \(s,t\in \terms{\Sigma}{X}\).
+	\begin{definition}[3.1.3]
+		Sejam \(\Sigma\) uma assinatura, \(X\) um conjunto de variáveis disjunto de \(\Sigma\) e \(s,t\in \terms{\Sigma}{X}\).
 		\begin{enumerate}
 			\item O {\em conjunto de posições} de \(s\) é definido recursivamente como
 				\[\pos{s} := \begin{cases}
-					\{\epsilon\} & \text{se } s \in X \\
-					\{\epsilon\} \cup \bigcup_{i=1}^{n}\{i p \mid p \in \pos{s_i}\} & \text{se } s = f(s_1, \ldots, s_n)
+					\{\epsilon\} & \text{se } s \in X, \\
+					\{\epsilon\} \cup \bigcup_{i=1}^{n}\{i p \mid p \in \pos{s_i}\} & \text{se } s = f(s_1, \ldots, s_n),
 				\end{cases}\]
-				onde \(\epsilon\) é a {\em posição raiz} de \(s\), e a função ou símbolo de variável nessa posição é chamado de símbolo raiz. A {\em ordem de prefixo} definida como
+				onde \(\epsilon\) é a {\em posição raiz} de \(s\), e o símbolo de função ou de variável nessa posição é chamado de símbolo raiz. A {\em ordem de prefixo} definida como
 					\[p \leq q \text{ sse existe } p' \text{ tal que } pp' = q\]
 				é uma ordem parcial sobre \(\pos{s}\). A posição \(p\) é dita {\em acima} de \(q\) se \(p < q\) e {\em abaixo} de \(q\) se \(p > q\). Dizemos que duas posições \(p\) e \(q\) são {\em paralelas}, e denotamos por \(p \parallel q\), se \(p \not\leq q\) e \(q \not\leq p\).
 			\item O {\em tamanho} de \(s\) é definido como \(|s| := |\pos{s}|\).
 			\item O {\em subtermo} de \(s\) na posição \(p\) é definido recursivamente como
 				\[s\termpos{p} := \begin{cases}
-					s & \text{se } p = \epsilon \\
+					s & \text{se } p = \epsilon, \\
 					s_i\termpos{p'} & \text{se } s = f(s_1, \ldots, s_n) \text{ e } p = ip' \text{ para algum } i \in \{1, \ldots, n\}.
 				\end{cases}\]
 			\item Para \(p\in \pos{s}\), denotamos por \(s\subpos{t}{p}\) o termo obtido substituindo o subtermo de \(s\) na posição \(p\) pelo termo \(t\). Formalmente, temos
 				\[s\subpos{t}{p} := \begin{cases}
-					t & \text{se } p = \epsilon \\
+					t & \text{se } p = \epsilon, \\
 					f(s_1, \ldots, s_{i-1}, s_i\subpos{t}{p'}, s_{i+1}, \ldots, s_n) & \text{se } s = f(s_1, \ldots, s_n) \text{ e } p = ip'.
 				\end{cases}\]
-			\item Por \(\vars{s}\), denotamos o conjunto de variáveis que ocorrem em \(s\).
-				\[\vars{s} := \{x \in X \mid \exists p \in \pos{s} \text{ tal que } s\termpos{p} = x\}\]
+			\item Por \(\vars{s}\), denotamos o conjunto de variáveis que ocorrem em \(s\):
+				\[\vars{s} := \{x \in X \mid \exists p \in \pos{s} \text{ tal que } s\termpos{p} = x\}.\]
 			Dizemos que \(p\in\pos{s}\) é uma {\em posição de variável} se \(s\termpos{p}\) é uma variável.
 		\end{enumerate}
 	\end{definition}
 
 	\begin{remark}
-		Na formalização, \(\vars{s}\) é definido por recursão (\(\vars{x} = \{x\}\) e \(\vars{f(s_1, \ldots, s_n)} = \bigcup_i \vars{s_i}\)), e prova-se que coincide com a definição acima (\isa{vars_poss}). Também se prova que a ordem de prefixo é parcial (\isa{prefix_le_partial_order}), que posições são fechadas por prefixos (\isa{prefix_le_poss}) e que \(\pos{s}\) e \(\vars{s}\) são finitos (\isa{finite_poss}, \isa{finite_vars}).
+		Na formalização, \(\vars{s}\) é definido por recursão (\(\vars{x} = \{x\}\) e \(\vars{f(s_1, \ldots, s_n)} = \bigcup_i \vars{s_i}\)), e prova-se que coincide com a definição acima. Também se prova que a ordem de prefixo é parcial, que posições são fechadas por prefixos e que \(\pos{s}\) e \(\vars{s}\) são finitos.
 	\end{remark}
 
 	As operações de tomar e de substituir subtermos interagem de modo previsível, conforme as posições envolvidas estejam uma abaixo da outra ou sejam paralelas.
@@ -62,21 +62,21 @@
 		\label{lemma:paralelo-subst1}
 		Sejam \(s, t, r\) termos e \(p,q\) posições.
 		\begin{enumerate}
-			\item (\isa{subt_at_append}) Se \(pq\in \pos{s}\), então \(s\termpos{pq} = (s\termpos{p})\termpos{q}\).
-			\item (\isa{subt_at_replace_at_append}, \isa{replace_at_replace_at_append}) Se \(p\in\pos{s}\) e \(q\in\pos{t}\), então
+			\item Se \(pq\in \pos{s}\), então \(s\termpos{pq} = (s\termpos{p})\termpos{q}\).
+			\item Se \(p\in\pos{s}\) e \(q\in\pos{t}\), então
 				\[\begin{aligned}
-					(s\subpos{t}{p})\termpos{pq} & = t \termpos{q} \\
-				    (s\subpos{t}{p})\subpos{r}{pq} & = s\subpos{t\subpos{r}{q}}{p}
+					(s\subpos{t}{p})\termpos{pq} & = t \termpos{q}, \\
+				    (s\subpos{t}{p})\subpos{r}{pq} & = s\subpos{t\subpos{r}{q}}{p}.
 				\end{aligned}\]
-			\item (\isa{subt_at_append_replace_at}, \isa{replace_at_append_replace_at}) Se \(pq\in \pos{s}\), então
+			\item Se \(pq\in \pos{s}\), então
 				\[\begin{aligned}
-					(s\subpos{t}{pq})\termpos{p} & = (s\termpos{p})\subpos{t}{q}\\
-				    (s\subpos{t}{pq})\subpos{r}{p} & = s\subpos{r}{p}
+					(s\subpos{t}{pq})\termpos{p} & = (s\termpos{p})\subpos{t}{q},\\
+				    (s\subpos{t}{pq})\subpos{r}{p} & = s\subpos{r}{p}.
 				\end{aligned}\]
-			\item (\isa{parallel_subt_at_replace_at}, \isa{parallel_replace_at_replace_at}) Se \(p \parallel q\) e \(p, q \in \pos{s}\), então
+			\item Se \(p \parallel q\) e \(p, q \in \pos{s}\), então
 				\[\begin{aligned}
-					(s\subpos{t}{p})\termpos{q} & = s\termpos{q} \\
-				    (s\subpos{t}{p})\subpos{r}{q} & = (s\subpos{r}{q})\subpos{t}{p}
+					(s\subpos{t}{p})\termpos{q} & = s\termpos{q}, \\
+				    (s\subpos{t}{p})\subpos{r}{q} & = (s\subpos{r}{q})\subpos{t}{p}.
 				\end{aligned}\]
 		\end{enumerate}
 	\end{lemma}
@@ -86,7 +86,7 @@
 		No item 4, \(p = \epsilon\) é impossível, pois \(\epsilon\) está acima de toda posição. Se \(p = ip'\) e \(q = jq'\), então \(p \parallel q\) significa que \(i \neq j\) ou \(p' \parallel q'\). No primeiro caso as duas operações atuam em argumentos distintos de \(f\) e não interferem; no segundo, aplica-se a hipótese de indução a \(s_i\).
 	\end{proof}
 
-	\begin{definition}[3.1.5; \isa{ground}]
+	\begin{definition}[3.1.5]
 		Um termo \(s\) é {\em fechado} (ou {\em básico}) se \(\vars{s} = \emptyset\).
 	\end{definition}
 
@@ -96,12 +96,12 @@
 
 	Substituições instanciam as variáveis de um termo; são elas que permitem aplicar uma identidade a casos particulares.
 
-	\begin{definition}[3.1.6; \isa{subst_apply}, \isa{subst_domain}, \isa{subst_compose}]
+	\begin{definition}[3.1.6]
 		Sejam \(\Sigma\) uma assinatura e \(V\) um conjunto enumerável de variáveis. Uma {\em \(\terms{\Sigma}{V}\)-substituição} é uma função \(\sigma \colon V \to \terms{\Sigma}{V}\) tal que \(\{x \in V \mid \sigma(x) \neq x\}\) é finito. Tal conjunto é chamado de {\em domínio} de \(\sigma\) e denotado por \(\dom{\sigma}\). Se \(\dom{\sigma}=\{x_1, \ldots, x_n\}\), escrevemos \(\sigma = \{x_1 \mapsto \sigma(x_1), \ldots, x_n \mapsto \sigma(x_n)\}\). A extensão de \(\sigma\) a termos é dada por \(\sigma x := \sigma(x)\) e \(\sigma f(s_1, \ldots, s_n) := f(\sigma s_1, \ldots, \sigma s_n)\). A {\em composição} \(\sigma\tau\) é dada por \((\sigma\tau)(x) := \sigma(\tau(x))\).
 	\end{definition}
 
 	\begin{remark}
-		Na formalização, uma substituição é uma função qualquer de variáveis em termos, sem a exigência de domínio finito (as de domínio finito são as \isa{finite_subst}); nenhum dos resultados abaixo depende dessa finitude. Além disso, no Capítulo 6 supomos que há infinitas variáveis, de modo que regras sempre podem ser renomeadas para não compartilharem variáveis (locale \isa{TRS_inf}).
+		Na formalização, uma substituição é uma função qualquer de variáveis em termos, sem a exigência de domínio finito; nenhum dos resultados abaixo depende dessa finitude. Além disso, na \Cref{sec:confluencia} supomos que há infinitas variáveis, de modo que regras sempre podem ser renomeadas para não compartilharem variáveis (locale \texttt{TRS\_inf}).
 	\end{remark}
 
 	Reunimos a seguir as propriedades elementares de substituições usadas no restante do texto.
@@ -110,10 +110,10 @@
 		\label{ter:subst}
 		Sejam \(\sigma, \tau, \rho\) substituições, \(s, t\) termos e \(p \in \pos{s}\).
 		\begin{enumerate}
-			\item (\isa{subst_compose_apply}, \isa{subst_compose_assoc}; Exercício 3.3) \((\sigma\tau)t = \sigma(\tau t)\) e \((\sigma\tau)\rho = \sigma(\tau\rho)\).
-			\item (\isa{subst_apply_cong}) Se \(\sigma(x) = \tau(x)\) para todo \(x \in \vars{t}\), então \(\sigma t = \tau t\).
-			\item (\isa{vars_subst_apply}) \(\vars{\sigma t} = \bigcup_{x \in \vars{t}} \vars{\sigma(x)}\).
-			\item (\isa{poss_subst_apply}, \isa{subt_at_subst_apply}, \isa{replace_at_subst_apply}) \(p \in \pos{\sigma s}\), \((\sigma s)\termpos{p} = \sigma(s\termpos{p})\) e \(\sigma(s\subpos{t}{p}) = (\sigma s)\subpos{\sigma t}{p}\).
+			\item \textup{(Exercício 3.3)} \((\sigma\tau)t = \sigma(\tau t)\) e \((\sigma\tau)\rho = \sigma(\tau\rho)\).
+			\item Se \(\sigma(x) = \tau(x)\) para todo \(x \in \vars{t}\), então \(\sigma t = \tau t\).
+			\item \(\vars{\sigma t} = \bigcup_{x \in \vars{t}} \vars{\sigma(x)}\).
+			\item \(p \in \pos{\sigma s}\), \((\sigma s)\termpos{p} = \sigma(s\termpos{p})\) e \(\sigma(s\subpos{t}{p}) = (\sigma s)\subpos{\sigma t}{p}\).
 		\end{enumerate}
 	\end{lemma}
 	\begin{proof}
@@ -122,8 +122,8 @@
 
 	O item 2 será usado repetidamente: \(\sigma t\) só depende dos valores de \(\sigma\) nas variáveis de \(t\).
 
-	\begin{definition}[\isa{instance_of}]
-		Um termo \(t\) é uma {\em instância} de \(s\), escrito \(t \gtrsim s\), se \(t = \sigma s\) para alguma substituição \(\sigma\). Pelo \Cref{ter:subst}(1), a relação \(\gtrsim\) é uma pré-ordem (\isa{instance_of_quasi_order}).
+	\begin{definition}
+		Um termo \(t\) é uma {\em instância} de \(s\), escrito \(t \gtrsim s\), se \(t = \sigma s\) para alguma substituição \(\sigma\). Pelo \Cref{ter:subst}(1), a relação \(\gtrsim\) é uma pré-ordem.
 	\end{definition}
 
 	\begin{definition}[3.1.7]
@@ -136,15 +136,15 @@
 
 	Um conjunto de identidades \(E\) induz uma relação de redução: um passo substitui uma instância de um lado esquerdo pela instância correspondente do lado direito, em qualquer posição.
 
-	\begin{definition}[3.1.8; \isa{rstep}, \isa{subset_rstep}]
+	\begin{definition}[3.1.8]
 		Seja \(E\) um conjunto de identidades. A {\em relação de redução} \(\rightarrow_E\) é definida por \(s \rightarrow_E t\) se existem \(l \approx r \in E\), \(p \in \pos{s}\) e uma substituição \(\sigma\) tais que
 			\[s\termpos{p} = \sigma l \quad\text{e}\quad t = s\subpos{\sigma r}{p}.\]
-		O termo \(s\termpos{p} = \sigma l\) é chamado de {\em redex}. Em particular, \(E \subseteq\ \rightarrow_E\), tomando \(p = \epsilon\) e \(\sigma\) a identidade.
+		O termo \(s\termpos{p} = \sigma l\) é chamado de {\em redex}. Em particular, \(E \subseteq {\rightarrow_E}\), tomando \(p = \epsilon\) e \(\sigma\) a identidade.
 	\end{definition}
 
 	O objetivo desta seção é caracterizar \(\overset{*}{\leftrightarrow}_E\) pelas suas propriedades de fecho. Para isso, precisamos das seguintes noções.
 
-	\begin{definition}[3.1.9; \isa{closed_subst}, \isa{closed_ops}, \isa{compatible_ops}, \isa{compatible_ctxt}]
+	\begin{definition}[3.1.9]
 		Seja \(\rightarrow\) uma relação binária sobre termos.
 		\begin{enumerate}
 			\item \(\rightarrow\) é {\em fechada por substituições} se \(s \rightarrow t\) implica \(\sigma s \rightarrow \sigma t\) para toda substituição \(\sigma\).
@@ -156,7 +156,7 @@
 		Como os termos não estão restritos a uma assinatura, as condições valem para todos os símbolos \(f\) e todas as listas de argumentos.
 	\end{definition}
 
-	\begin{lemma}[3.1.10; \isa{closed_subst_rstep}, \isa{compatible_ops_rstep}]
+	\begin{lemma}[3.1.10]
 		\label{ter:3.1.10}
 		A relação \(\rightarrow_E\) é fechada por substituições e compatível com operações.
 	\end{lemma}
@@ -168,29 +168,30 @@
 		\label{ter:3.1.11}
 		Seja \(\rightarrow\) uma relação binária sobre termos.
 		\begin{enumerate}
-			\item (\isa{compatible_ops_iff_ctxt}) \(\rightarrow\) é compatível com operações sse é compatível com contextos.
-			\item (\isa{refl_trans_compatible_ops_iff_closed_ops}) Se \(\rightarrow\) é reflexiva e transitiva, então \(\rightarrow\) é compatível com operações sse é fechada por operações.
+			\item \(\rightarrow\) é compatível com operações sse é compatível com contextos.
+			\item Se \(\rightarrow\) é reflexiva e transitiva, então \(\rightarrow\) é compatível com operações sse é fechada por operações.
 		\end{enumerate}
 	\end{lemma}
 	\begin{proof}
+		\leavevmode
 		\begin{enumerate}
-			\item Compatibilidade com contextos é o caso particular \(t = f(u_1, \ldots, s, \ldots, u_n)\), \(p = i\), de compatibilidade com operações. Reciprocamente, suponha \(s \rightarrow s'\) e prove \(t\subpos{s}{p} \rightarrow t\subpos{s'}{p}\) por indução em \(p\): para \(p = \epsilon\) não há o que provar; para \(p = ip'\), temos \(t = f(t_1, \ldots, t_n)\), a hipótese de indução dá \(t_i\subpos{s}{p'} \rightarrow t_i\subpos{s'}{p'}\), e a compatibilidade com operações leva esse passo para dentro do \(i\)-ésimo argumento de \(f\).
+			\item Compatibilidade com operações é o caso particular \(t = f(u_1, \ldots, u_{i-1}, x, u_{i+1}, \ldots, u_n)\), \(p = i\), da compatibilidade com contextos. Reciprocamente, suponha \(s \rightarrow s'\) e prove \(t\subpos{s}{p} \rightarrow t\subpos{s'}{p}\) por indução em \(p\): para \(p = \epsilon\) não há o que provar; para \(p = ip'\), temos \(t = f(t_1, \ldots, t_n)\), a hipótese de indução dá \(t_i\subpos{s}{p'} \rightarrow t_i\subpos{s'}{p'}\), e a compatibilidade com operações leva esse passo para dentro do \(i\)-ésimo argumento de \(f\).
 			\item Se \(\rightarrow\) é fechada por operações e \(s \rightarrow t\), basta usar \(u_j \rightarrow u_j\) nos demais argumentos. Reciprocamente, dados \(s_j \rightarrow t_j\), trocamos um argumento de cada vez:
 				\[f(s_1, \ldots, s_n) \rightarrow f(t_1, s_2, \ldots, s_n) \rightarrow \cdots \rightarrow f(t_1, \ldots, t_n),\]
 				e concluímos por transitividade (ou por reflexividade, se \(n = 0\)). \qedhere
 		\end{enumerate}
 	\end{proof}
 
-	As duas propriedades de fecho são preservadas por inversa, união, \({}^*\) e \({}^+\) (\isa{closed_subst_rtrancl}, \isa{compatible_ops_rtrancl}, etc.). Com isso podemos caracterizar a convertibilidade.
+	As duas propriedades de fecho são preservadas por inversa, união, \({}^*\) e \({}^+\). Com isso podemos caracterizar a convertibilidade.
 
-	\begin{theorem}[3.1.12; \isa{conv_equational_closure}, \isa{conv_least}]
+	\begin{theorem}[3.1.12; \isa{conv_equational_closure}]
 		\label{ter:3.1.12}
 		Seja \(E\) um conjunto de identidades. A relação \(\overset{*}{\leftrightarrow}_E\) é a menor relação de equivalência sobre termos que contém \(E\) e é fechada por substituições e por operações.
 	\end{theorem}
 	\begin{proof}
-		A relação \(\overset{*}{\leftrightarrow}_E = (\rightarrow_E \cup \leftarrow_E)^*\) é claramente uma equivalência e contém \(E\). Pelo \Cref{ter:3.1.10}, \(\rightarrow_E\) é fechada por substituições e compatível com operações, e essas propriedades passam para a inversa, a união e o fecho reflexivo e transitivo; como \(\overset{*}{\leftrightarrow}_E\) é reflexiva e transitiva, o \Cref{ter:3.1.11}(2) mostra que ela é fechada por operações.
+		A relação \({\overset{*}{\leftrightarrow}_E} = ({\rightarrow_E} \cup {\leftarrow_E})^*\) é claramente uma equivalência e contém \(E\). Pelo \Cref{ter:3.1.10}, \(\rightarrow_E\) é fechada por substituições e compatível com operações, e essas propriedades passam para a inversa, a união e o fecho reflexivo e transitivo; como \(\overset{*}{\leftrightarrow}_E\) é reflexiva e transitiva, o \Cref{ter:3.1.11}(2) mostra que ela é fechada por operações.
 
-		Seja agora \(\sim\) uma equivalência que contém \(E\) e é fechada por substituições e por operações. Se \(s \rightarrow_E t\), com \(s\termpos{p} = \sigma l\) e \(t = s\subpos{\sigma r}{p}\), então \(\sigma l \sim \sigma r\) por fecho por substituições, e \(s \sim t\) porque \(\sim\) é compatível com contextos (\Cref{ter:3.1.11}). Logo \(\rightarrow_E\ \subseteq\ \sim\); por simetria \(\leftarrow_E\ \subseteq\ \sim\), e por reflexividade e transitividade \(\overset{*}{\leftrightarrow}_E\ \subseteq\ \sim\).
+		Seja agora \(\sim\) uma equivalência que contém \(E\) e é fechada por substituições e por operações. Se \(s \rightarrow_E t\), com \(s\termpos{p} = \sigma l\) e \(t = s\subpos{\sigma r}{p}\), então \(\sigma l \sim \sigma r\) por fecho por substituições, e \(s \sim t\) porque \(\sim\) é compatível com contextos (\Cref{ter:3.1.11}). Logo \({\rightarrow_E} \subseteq {\sim}\); por simetria \({\leftarrow_E} \subseteq {\sim}\), e por reflexividade e transitividade \({\overset{*}{\leftrightarrow}_E} \subseteq {\sim}\).
 	\end{proof}
 
 %-----------------------------------------------------------------------
@@ -199,12 +200,12 @@
 
 	O argumento da segunda parte da prova acima isola uma noção que reaparece no Capítulo 4.
 
-	\begin{definition}[4.2.2; \isa{rewrite_relation}, \isa{rewrite_relation_rstep}]
+	\begin{definition}[4.2.2]
 		\label{ter:rewrite-relation}
 		Uma {\em relação de reescrita} é uma relação sobre termos compatível com operações e fechada por substituições. Pelo \Cref{ter:3.1.10}, \(\rightarrow_E\) é uma relação de reescrita, assim como \(\rightarrow_E^*\), \(\rightarrow_E^+\) e \(\overset{*}{\leftrightarrow}_E\).
 	\end{definition}
 
-	\begin{lemma}[Exercício 4.5; \isa{rstep_least}, \isa{rstep_least_rewrite_relation}]
+	\begin{lemma}[Exercício 4.5]
 		\label{ter:rstep-least}
 		\(\rightarrow_E\) é a menor relação de reescrita que contém \(E\).
 	\end{lemma}
@@ -214,21 +215,21 @@
 
 	Um sistema de reescrita é um conjunto de identidades orientadas, com duas restrições naturais sobre as regras.
 
-	\begin{definition}[4.2.1; \isa{rewrite_rule}, \isa{TRS}]
+	\begin{definition}[4.2.1]
 		Uma {\em regra de reescrita} é uma identidade \(l \rightarrow r\) tal que \(l\) não é uma variável e \(\vars{r} \subseteq \vars{l}\). Um {\em sistema de reescrita de termos} (SRT) é um conjunto \(R\) de regras de reescrita, e sua {\em relação de reescrita} é \(\rightarrow_R\).
 	\end{definition}
 
 	\begin{remark}
-		Na formalização, um SRT é o locale \isa{TRS}, que é declarado como sublocale do locale de sistemas de redução abstratos com a relação \(\rightarrow_R\). Assim, todas as noções e resultados do Capítulo 2 (formas normais, confluência, terminação, Lema de Newman, \ldots) ficam disponíveis para \(\rightarrow_R\); por exemplo, \isa{newman}: todo SRT terminante e localmente confluente é confluente.
+		Na formalização, um SRT é o locale \texttt{TRS}, que é declarado como sublocale do locale de sistemas de redução abstratos com a relação \(\rightarrow_R\). Assim, todas as noções e resultados da Seção 2 (formas normais, confluência, terminação, Lema de Newman, \ldots) ficam disponíveis para \(\rightarrow_R\): em particular, todo SRT terminante e localmente confluente é confluente.
 	\end{remark}
 
 %-----------------------------------------------------------------------
 \subsection{Lógica equacional}
 %-----------------------------------------------------------------------
 
-	O Teorema 3.1.12 caracteriza \(\convE{E}\) como o menor fecho equacional de \(E\). Essa caracterização ganha uma leitura lógica quando descrevemos as identidades deriváveis de \(E\) por regras de inferência.
+	O \Cref{ter:3.1.12} caracteriza \(\convE{E}\) como o menor fecho equacional de \(E\). Essa caracterização ganha uma leitura lógica quando descrevemos as identidades deriváveis de \(E\) por regras de inferência.
 
-	\begin{definition}[fim da Seção 3.1; \isa{derivable}]
+	\begin{definition}[fim da Seção 3.1]
 		Seja \(E\) um conjunto de identidades. A relação \(E \vdash s \approx t\) ({\em \(s \approx t\) é consequência sintática de \(E\)}) é a menor relação fechada pelas regras
 		\begin{itemize}
 			\item {\em hipótese}: se \(s \approx t \in E\), então \(E \vdash s \approx t\);
@@ -243,16 +244,16 @@
 		\(E \vdash s \approx t\) sse \(s \convE{E} t\).
 	\end{theorem}
 	\begin{proof}
-		As regras de inferência dizem exatamente que \(\vdash\) é uma equivalência que contém \(E\) e é fechada por substituições e por operações. Pelo Teorema 3.1.12, \(\convE{E}\) é a menor relação com essas propriedades; logo \(\convE{E} \ \subseteq \ \vdash\). Reciprocamente, como \(\convE{E}\) tem essas propriedades, cada regra preserva a inclusão em \(\convE{E}\), e uma indução na derivação dá \(\vdash \ \subseteq \ \convE{E}\).
+		As regras de inferência dizem exatamente que \(\vdash\) é uma equivalência que contém \(E\) e é fechada por substituições e por operações. Pelo \Cref{ter:3.1.12}, \(\convE{E}\) é a menor relação com essas propriedades; logo \({\convE{E}} \subseteq {\vdash}\). Reciprocamente, como \(\convE{E}\) tem essas propriedades, cada regra preserva a inclusão em \(\convE{E}\), e uma indução na derivação dá \({\vdash} \subseteq {\convE{E}}\).
 	\end{proof}
 
-	Até aqui as substituições e operações não estão restritas a uma assinatura. Para falar de álgebras, fixamos a partir de agora uma assinatura \(\Sigma\) (locale \isa{universal_algebra}).
+	Até aqui as substituições e operações não estão restritas a uma assinatura. Para falar de álgebras, fixamos a partir de agora uma assinatura \(\Sigma\) (locale \texttt{universal\_algebra}).
 
 %-----------------------------------------------------------------------
 \subsection{Álgebras, homomorfismos e congruências}
 %-----------------------------------------------------------------------
 
-	\begin{definition}[3.2.1; \isa{algebra}]
+	\begin{definition}[3.2.1]
 		Uma {\em \(\Sigma\)-álgebra} \(\alg{A}\) consiste de um conjunto suporte \(A\) e, para cada \(f \in \Sigma^{(n)}\), de uma função \(f^{\alg{A}} \colon A^n \to A\).
 	\end{definition}
 
@@ -262,35 +263,35 @@
 
 	As construções básicas da álgebra universal são as subálgebras, os homomorfismos, os quocientes e os produtos.
 
-	\begin{definition}[3.2.2; \isa{subalgebra}, \isa{generate}, \isa{generated_by}]
+	\begin{definition}[3.2.2]
 		\(\alg{B}\) é {\em subálgebra} de \(\alg{A}\) se \(B \subseteq A\) e \(f^{\alg{B}}\) é a restrição de \(f^{\alg{A}}\) a \(B^n\), com valores em \(B\). Para \(X \subseteq A\), a {\em subálgebra gerada por \(X\)} tem como suporte o menor subconjunto de \(A\) que contém \(X\) e é fechado pelas operações; \(\alg{A}\) é {\em gerada por \(X\)} se esse suporte é \(A\).
 	\end{definition}
 
-	\begin{definition}[3.2.3; \isa{hom}, \isa{iso}, \isa{isomorphic}, \isa{hom_image}]
+	\begin{definition}[3.2.3]
 		Um {\em homomorfismo} \(\varphi \colon \alg{A} \to \alg{B}\) é uma função \(\varphi \colon A \to B\) tal que \(\varphi(f^{\alg{A}}(a_1, \ldots, a_n)) = f^{\alg{B}}(\varphi(a_1), \ldots, \varphi(a_n))\). Ele é um {\em isomorfismo} se é bijetivo, e \(\alg{A} \cong \alg{B}\) se existe um isomorfismo entre elas. \(\alg{B}\) é {\em imagem homomórfica} de \(\alg{A}\) se existe um homomorfismo sobrejetivo \(\alg{A} \to \alg{B}\).
 	\end{definition}
 
 	A composição de homomorfismos é um homomorfismo, e \(\cong\) é uma relação de equivalência. Os quocientes são construídos a partir de congruências:
 
-	\begin{definition}[3.2.4; \isa{congruence}, \isa{quotient_algebra}, \isa{canon}, \isa{kernel}]
-		Uma {\em congruência} sobre \(\alg{A}\) é uma equivalência \(\equiv\) sobre \(A\) tal que \(a_i \equiv b_i\) (\(i = 1, \ldots, n\)) implica \(f^{\alg{A}}(a_1, \ldots, a_n) \equiv f^{\alg{A}}(b_1, \ldots, b_n)\). A {\em álgebra quociente} \(\alg{A}/_{\equiv}\) tem suporte \(A/_{\equiv}\) e operações \(f^{\alg{A}/\equiv}([a_1], \ldots, [a_n]) = [f^{\alg{A}}(a_1, \ldots, a_n)]\); \(\pi_\equiv \colon a \mapsto [a]\) é o homomorfismo canônico. O {\em núcleo} de \(\varphi\) é \(\equiv_\varphi := \{(a, a') \mid \varphi(a) = \varphi(a')\}\).
+	\begin{definition}[3.2.4]
+		Uma {\em congruência} sobre \(\alg{A}\) é uma equivalência \(\equiv\) sobre \(A\) tal que \(a_i \equiv b_i\) (\(i = 1, \ldots, n\)) implica \(f^{\alg{A}}(a_1, \ldots, a_n) \equiv f^{\alg{A}}(b_1, \ldots, b_n)\). A {\em álgebra quociente} \(\alg{A}/_{\equiv}\) tem suporte \(A/_{\equiv}\) e operações \(f^{\alg{A}/\equiv}([a_1], \ldots, [a_n]) = [f^{\alg{A}}(a_1, \ldots, a_n)]\); \(\pi_\equiv \colon a \mapsto [a]\) é o homomorfismo canônico. O {\em núcleo} de \(\varphi\) é \({\equiv_\varphi} := \{(a, a') \mid \varphi(a) = \varphi(a')\}\).
 	\end{definition}
 
 	\begin{lemma}[3.2.5]
 		\label{alg:3.2.5}
 		Sejam \(\alg{A}\) uma álgebra e \(\equiv\) uma congruência sobre \(\alg{A}\).
 		\begin{enumerate}
-			\item (\isa{quotient_algebra}) \(\alg{A}/_{\equiv}\) está bem definida e \(\pi_\equiv\) é um homomorfismo sobrejetivo.
-			\item (\isa{congruence_kernel}, \isa{hom_image_iso_quotient}, \isa{hom_image_isomorphic_quotient}) Se \(\varphi \colon \alg{A} \to \alg{B}\) é um homomorfismo, \(\equiv_\varphi\) é uma congruência; se \(\varphi\) é sobrejetivo, \(\alg{B} \cong \alg{A}/_{\equiv_\varphi}\).
-			\item (\isa{induced_hom}) Se \(\equiv \ \subseteq \ \equiv_\varphi\), então \(\varphi_\equiv \colon [a] \mapsto \varphi(a)\) é um homomorfismo \(\alg{A}/_{\equiv} \to \alg{B}\) com \(\varphi = \varphi_\equiv \circ \pi_\equiv\).
+			\item \(\alg{A}/_{\equiv}\) está bem definida e \(\pi_\equiv\) é um homomorfismo sobrejetivo.
+			\item Se \(\varphi \colon \alg{A} \to \alg{B}\) é um homomorfismo, \(\equiv_\varphi\) é uma congruência; se \(\varphi\) é sobrejetivo, \(\alg{B} \cong \alg{A}/_{\equiv_\varphi}\).
+			\item Se \({\equiv} \subseteq {\equiv_\varphi}\), então \(\varphi_\equiv \colon [a] \mapsto \varphi(a)\) é um homomorfismo \(\alg{A}/_{\equiv} \to \alg{B}\) com \(\varphi = \varphi_\equiv \circ \pi_\equiv\).
 		\end{enumerate}
 	\end{lemma}
 
 	\begin{remark}
-		Para definir as operações do quociente, a formalização escolhe um representante de cada classe (\isa{class_rep}); como \(\equiv\) é uma congruência, a escolha não importa (\isa{quotient_interp}).
+		Para definir as operações do quociente, a formalização escolhe um representante de cada classe; como \(\equiv\) é uma congruência, a escolha não importa.
 	\end{remark}
 
-	\begin{definition}[3.2.6; \isa{product}, \isa{hom_proj}]
+	\begin{definition}[3.2.6]
 		O {\em produto direto} \(\prod_{i \in I} \alg{A}_i\) tem como suporte as funções \(p\) sobre \(I\) com \(p(i) \in A_i\), e operações definidas componente a componente. As projeções \(\pi_i \colon p \mapsto p(i)\) são homomorfismos.
 	\end{definition}
 
@@ -300,7 +301,7 @@
 
 	Um homomorfismo definido numa álgebra gerada por \(X\) fica determinado pelos seus valores em \(X\):
 
-	\begin{lemma}[3.3.1; \isa{generated_hom_eq}]
+	\begin{lemma}[3.3.1]
 		\label{alg:3.3.1}
 		Se \(\alg{A}\) é gerada por \(X\) e \(\varphi, \psi \colon \alg{A} \to \alg{B}\) são homomorfismos que coincidem em \(X\), então \(\varphi = \psi\) (em \(A\)).
 	\end{lemma}
@@ -310,11 +311,11 @@
 
 	Isso motiva a noção de álgebra livre: aquela em que toda atribuição dos geradores se estende, necessariamente de modo único, a um homomorfismo.
 
-	\begin{definition}[3.3.2; \isa{free}, \isa{initial}]
+	\begin{definition}[3.3.2]
 		Seja \(\mathcal{K}\) uma classe de \(\Sigma\)-álgebras. \(\alg{A} \in \mathcal{K}\) é {\em livre em \(\mathcal{K}\) com conjunto gerador \(X\)} se \(\alg{A}\) é gerada por \(X\) e toda função \(\varphi \colon X \to B\), com \(\alg{B} \in \mathcal{K}\), se estende a um homomorfismo \(\alg{A} \to \alg{B}\) (único, pelo \Cref{alg:3.3.1}). \(\alg{A}\) é {\em inicial} em \(\mathcal{K}\) se é livre com \(X = \emptyset\).
 	\end{definition}
 
-	\begin{theorem}[3.3.3; \isa{free_isomorphic}, \isa{initial_isomorphic}]
+	\begin{theorem}[3.3.3; \isa{free_isomorphic}]
 		Se \(\alg{A}\) e \(\alg{B}\) são livres em \(\mathcal{K}\) com conjuntos geradores \(X\) e \(Y\) e existe uma bijeção \(X \to Y\), então \(\alg{A} \cong \alg{B}\). Em particular, duas álgebras iniciais em \(\mathcal{K}\) são isomorfas.
 	\end{theorem}
 	\begin{proof}
@@ -323,13 +324,13 @@
 
 	Nem toda classe tem álgebras livres, nem mesmo iniciais:
 
-	\begin{fact}[Exemplo 3.3.4; \isa{no_initial_abc}]
+	\begin{fact}[Exemplo 3.3.4]
 		Seja \(\Sigma = \{a, b, c\}\) formada por três constantes e \(\mathcal{K}\) a classe das álgebras com \(a^{\alg{A}} = b^{\alg{A}}\) ou \(a^{\alg{A}} = c^{\alg{A}}\). Se o tipo dos suportes tem dois elementos distintos, \(\mathcal{K}\) não tem álgebra inicial.
 	\end{fact}
 
 	Na classe de todas as \(\Sigma\)-álgebras, porém, a álgebra de termos é livre.
 
-	\begin{definition}[3.4.1; \isa{term_algebra}, \isa{eval}]
+	\begin{definition}[3.4.1]
 		A {\em álgebra de termos} \(\mathcal{T}(\Sigma, X)\) tem suporte \(\terms{\Sigma}{X}\) e interpreta cada \(f\) por ela mesma: \(f^{\mathcal{T}(\Sigma, X)}(t_1, \ldots, t_n) = f(t_1, \ldots, t_n)\). Identificamos \(x \in X\) com o termo \(x\). Dada \(\alpha \colon X \to B\), sua extensão \(\hat\alpha\) a termos é dada por \(\hat\alpha(x) = \alpha(x)\) e \(\hat\alpha(f(t_1, \ldots, t_n)) = f^{\alg{B}}(\hat\alpha(t_1), \ldots, \hat\alpha(t_n))\).
 	\end{definition}
 
@@ -342,116 +343,120 @@
 	\end{proof}
 
 	\begin{remark}
-		Como a classe é restrita a um único tipo, o \Cref{alg:3.4.2} fala das álgebras cujo suporte tem o tipo dos termos; a propriedade de extensão vale, porém, para álgebras de qualquer tipo (\isa{eval_hom}). Note ainda que aplicar uma substituição \(\sigma\) é calcular a extensão \(\hat\sigma\) na álgebra de termos (\isa{subst_apply_eq_eval}), e todo endomorfismo de \(\mathcal{T}(\Sigma, X)\) é dessa forma (\isa{endomorphism_subst}).
+		Como a classe é restrita a um único tipo, o \Cref{alg:3.4.2} fala das álgebras cujo suporte tem o tipo dos termos; a propriedade de extensão vale, porém, para álgebras de qualquer tipo. Note ainda que aplicar uma substituição \(\sigma\) é calcular a extensão \(\hat\sigma\) na álgebra de termos, e todo endomorfismo de \(\mathcal{T}(\Sigma, X)\) é dessa forma.
 	\end{remark}
 
 %-----------------------------------------------------------------------
 \subsection{Classes equacionais e o Teorema de Birkhoff}
 %-----------------------------------------------------------------------
 
-	Passamos agora à semântica das identidades. Fixamos um conjunto \(V\) infinito e enumerável de variáveis (locale \isa{equational_classes}), escrevemos \(\mathcal{T}\) para \(\mathcal{T}(\Sigma, V)\) e consideramos identidades entre termos de \(\terms{\Sigma}{V}\).
+	Passamos agora à semântica das identidades. Fixamos um conjunto \(V\) infinito e enumerável de variáveis (locale \texttt{equational\_classes}), escrevemos \(\mathcal{T}\) para \(\mathcal{T}(\Sigma, V)\) e consideramos identidades entre termos de \(\terms{\Sigma}{V}\).
 
-	\begin{definition}[3.5.1, 3.5.2, 3.5.3; \isa{holds}, \isa{model}, \isa{variety}, \isa{eq_theory}]
-		Uma identidade \(s \approx t\) {\em vale} em \(\alg{A}\), \(\alg{A} \models s \approx t\), se \(\varphi(s) = \varphi(t)\) para todo homomorfismo \(\varphi \colon \mathcal{T} \to \alg{A}\) (equivalentemente, \(\hat\alpha(s) = \hat\alpha(t)\) para toda \(\alpha \colon V \to A\); \isa{holds_iff_eval}). \(\alg{A}\) é {\em modelo} de \(E\) se todas as identidades de \(E\) valem em \(\alg{A}\), e a {\em variedade} \(\mathcal{V}(E)\) é a classe dos modelos de \(E\). Escrevemos \(s \approx_E t\) (\(E \models s \approx t\)) se \(s \approx t\) vale em todo modelo de \(E\). \(E\) é {\em trivial} (\isa{trivial}) se \(s \approx_E t\) para todos \(s, t \in \terms{\Sigma}{V}\).
+	\begin{definition}[3.5.1, 3.5.2, 3.5.3]
+		Uma identidade \(s \approx t\) {\em vale} em \(\alg{A}\), \(\alg{A} \models s \approx t\), se \(\varphi(s) = \varphi(t)\) para todo homomorfismo \(\varphi \colon \mathcal{T} \to \alg{A}\) (equivalentemente, \(\hat\alpha(s) = \hat\alpha(t)\) para toda \(\alpha \colon V \to A\)). \(\alg{A}\) é {\em modelo} de \(E\) se todas as identidades de \(E\) valem em \(\alg{A}\), e a {\em variedade} \(\mathcal{V}(E)\) é a classe dos modelos de \(E\). Escrevemos \(s \approx_E t\) (\(E \models s \approx t\)) se \(s \approx t\) vale em todo modelo de \(E\). \(E\) é {\em trivial} se \(s \approx_E t\) para todos \(s, t \in \terms{\Sigma}{V}\).
 	\end{definition}
 
 	\begin{remark}
-		Em \isa{eq_theory}, a quantificação é restrita aos modelos cujo suporte é formado por conjuntos de termos. Eles incluem os quocientes \(\mathcal{T}/_{\equiv}\), que é tudo o que as provas abaixo usam; pelo Teorema de Birkhoff, a restrição não altera a relação (\Cref{alg:eq-theory-holds}).
+		Em \texttt{eq\_theory}, a quantificação é restrita aos modelos cujo suporte é formado por conjuntos de termos. Eles incluem os quocientes \(\mathcal{T}/_{\equiv}\), que é tudo o que as provas abaixo usam; pelo Teorema de Birkhoff, a restrição não altera a relação (\Cref{alg:eq-theory-holds}).
 	\end{remark}
 
 	O objetivo da seção é mostrar que \(\approx_E\) coincide com \(\convE{E}\). Os dois lados serão caracterizados pela mesma propriedade: ser a menor congruência totalmente invariante que contém \(E\).
 
-	\begin{definition}[\isa{fully_invariant}]
+	\begin{definition}
 		Uma relação sobre \(\terms{\Sigma}{V}\) é {\em totalmente invariante} se é fechada por endomorfismos de \(\mathcal{T}\), isto é, por substituições que levam \(V\) em \(\terms{\Sigma}{V}\).
 	\end{definition}
 
-	\begin{lemma}[3.5.4; \isa{congruence_eq_theory}, \isa{fully_invariant_eq_theory}, \isa{hom_quotient_factor}]
+	\begin{lemma}[3.5.4]
+		\label{alg:3.5.4}
+		\leavevmode
 		\begin{enumerate}
 			\item \(\approx_E\) é uma congruência totalmente invariante sobre \(\mathcal{T}\).
 			\item Se \(X \subseteq V\) e \(\equiv\) é uma congruência sobre \(\mathcal{T}(\Sigma, X)\), todo homomorfismo \(\varphi \colon \mathcal{T} \to \mathcal{T}(\Sigma, X)/_{\equiv}\) se fatora como \(\varphi = \pi_\equiv \circ \sigma\), para uma substituição \(\sigma\) que leva \(V\) em \(\terms{\Sigma}{X}\).
 		\end{enumerate}
 	\end{lemma}
 
-	O item 2 generaliza o do livro, que trata só de \(X = V\) e \(\equiv \ = \ \approx_E\). Ele dá o argumento do segundo parágrafo da prova do Teorema 3.5.6, que o livro reutiliza no Lema 3.5.13 e que isolamos aqui:
+	O item 2 generaliza o do livro, que trata só de \(X = V\) e \({\equiv} = {\approx_E}\). Ele isola o argumento do segundo parágrafo da prova do Teorema 3.5.6 de~\cite{BN98}, reutilizado no Lema 3.5.13:
 
-	\begin{lemma}[\isa{quotient_term_algebra_variety}]
+	\begin{lemma}
 		\label{alg:quotient-variety}
 		Sejam \(X \subseteq V\) e \(\equiv\) uma congruência sobre \(\mathcal{T}(\Sigma, X)\) tal que \(\sigma s \equiv \sigma t\) para toda \(s \approx t \in E\) e toda substituição \(\sigma\) que leva \(V\) em \(\terms{\Sigma}{X}\). Então \(\mathcal{T}(\Sigma, X)/_{\equiv} \in \mathcal{V}(E)\).
 	\end{lemma}
 	\begin{proof}
-		Sejam \(s \approx t \in E\) e \(\varphi \colon \mathcal{T} \to \mathcal{T}(\Sigma, X)/_{\equiv}\) um homomorfismo. Pelo Lema 3.5.4(2), \(\varphi = \pi_\equiv \circ \sigma\), e por hipótese \(\sigma s \equiv \sigma t\); logo \(\varphi(s) = [\sigma s] = [\sigma t] = \varphi(t)\).
+		Sejam \(s \approx t \in E\) e \(\varphi \colon \mathcal{T} \to \mathcal{T}(\Sigma, X)/_{\equiv}\) um homomorfismo. Pelo \Cref{alg:3.5.4}(2), \(\varphi = \pi_\equiv \circ \sigma\), e por hipótese \(\sigma s \equiv \sigma t\); logo \(\varphi(s) = [\sigma s] = [\sigma t] = \varphi(t)\).
 	\end{proof}
 
-	\begin{lemma}[3.5.5; \isa{trivial_iff_vars}, \isa{trivial_iff_variety_subsingleton}]
+	\begin{lemma}[3.5.5]
+		\label{alg:3.5.5}
+		\leavevmode
 		\begin{enumerate}
 			\item \(E\) é trivial sse \(x \approx_E y\) para variáveis distintas \(x, y \in V\).
 			\item \(E\) é trivial sse toda álgebra de \(\mathcal{V}(E)\) tem no máximo um elemento.
 		\end{enumerate}
 	\end{lemma}
 
-	Para \(X \subseteq V\), escrevemos \(\approx_E\) também para a restrição de \(\approx_E\) a \(\terms{\Sigma}{X}\) (\isa{eq_theory_on}), \(\mathcal{T}(\Sigma, X)/_{\approx_E}\) para o quociente correspondente (\isa{free_quotient}) e \(X/_{\approx_E} := \{[x] \mid x \in X\}\) (\isa{free_gens}).
+	Para \(X \subseteq V\), escrevemos \(\approx_E\) também para a restrição de \(\approx_E\) a \(\terms{\Sigma}{X}\), \(\mathcal{T}(\Sigma, X)/_{\approx_E}\) para o quociente correspondente e \(X/_{\approx_E} := \{[x] \mid x \in X\}\).
 
-	\begin{theorem}[3.5.6; \isa{free_quotient_free}, \isa{free_quotient_V}]
+	\begin{theorem}[3.5.6; \isa{free_quotient_free}]
 		\label{alg:3.5.6}
-		Para \(X \subseteq V\), \(\mathcal{T}(\Sigma, X)/_{\approx_E}\) é livre em \(\mathcal{V}(E)\) com conjunto gerador \(X/_{\approx_E}\). Se \(E\) não é trivial, \(x \mapsto [x]\) é uma bijeção \(X \to X/_{\approx_E}\) (\isa{free_gens_bij}); em particular \(V/_{\approx_E}\) é infinito e enumerável.
+		Para \(X \subseteq V\), \(\mathcal{T}(\Sigma, X)/_{\approx_E}\) é livre em \(\mathcal{V}(E)\) com conjunto gerador \(X/_{\approx_E}\). Se \(E\) não é trivial, \(x \mapsto [x]\) é uma bijeção \(X \to X/_{\approx_E}\); em particular \(V/_{\approx_E}\) é infinito e enumerável.
 	\end{theorem}
 	\begin{proof}
-		Escreva \(\equiv\) para \(\approx_E\) restrita a \(\terms{\Sigma}{X}\), que é uma congruência pelo Lema 3.5.4(1). O quociente é gerado por \(X/_{\approx_E}\), pois é a imagem homomórfica, por \(\pi_\equiv\), de \(\mathcal{T}(\Sigma, X)\), que é gerada por \(X\). Ele está em \(\mathcal{V}(E)\) pelo \Cref{alg:quotient-variety}, já que \(\approx_E\) contém \(E\) e é fechada por substituições.
+		Escreva \(\equiv\) para \(\approx_E\) restrita a \(\terms{\Sigma}{X}\), que é uma congruência pelo \Cref{alg:3.5.4}(1). O quociente é gerado por \(X/_{\approx_E}\), pois é a imagem homomórfica, por \(\pi_\equiv\), de \(\mathcal{T}(\Sigma, X)\), que é gerada por \(X\). Ele está em \(\mathcal{V}(E)\) pelo \Cref{alg:quotient-variety}, já que \(\approx_E\) contém \(E\) e é fechada por substituições.
 
-		Resta a propriedade de extensão. Sejam \(\alg{A} \in \mathcal{V}(E)\) e \(\varphi \colon X/_{\approx_E} \to A\), e defina \(\theta(x) := \varphi([x])\). Pelo \Cref{alg:3.4.2}, \(\hat\theta \colon \mathcal{T}(\Sigma, X) \to \alg{A}\) é um homomorfismo. Se \(s \equiv t\), então \(\alg{A} \models s \approx t\), pois \(\alg{A}\) é modelo de \(E\); aplicando isso a uma extensão de \(\theta\) a \(V\), obtemos \(\hat\theta(s) = \hat\theta(t)\). Logo \(\equiv \ \subseteq \ \equiv_{\hat\theta}\), e pelo \Cref{alg:3.2.5}(3) \(\hat\theta\) induz um homomorfismo do quociente em \(\alg{A}\) que leva \([x]\) em \(\varphi([x])\).
+		Resta a propriedade de extensão. Sejam \(\alg{A} \in \mathcal{V}(E)\) e \(\varphi \colon X/_{\approx_E} \to A\), e defina \(\theta(x) := \varphi([x])\). Pelo \Cref{alg:3.4.2}, \(\hat\theta \colon \mathcal{T}(\Sigma, X) \to \alg{A}\) é um homomorfismo. Se \(s \equiv t\), então \(\alg{A} \models s \approx t\), pois \(\alg{A}\) é modelo de \(E\); aplicando isso a uma extensão de \(\theta\) a \(V\), obtemos \(\hat\theta(s) = \hat\theta(t)\). Logo \({\equiv} \subseteq {\equiv_{\hat\theta}}\), e pelo \Cref{alg:3.2.5}(3) \(\hat\theta\) induz um homomorfismo do quociente em \(\alg{A}\) que leva \([x]\) em \(\varphi([x])\).
 
-		Por fim, se \(E\) não é trivial e \([x] = [y]\) com \(x, y \in X\), então \(x \approx_E y\), e \(x = y\) pelo Lema 3.5.5(1).
+		Por fim, se \(E\) não é trivial e \([x] = [y]\) com \(x, y \in X\), então \(x \approx_E y\), e \(x = y\) pelo \Cref{alg:3.5.5}(1).
 	\end{proof}
 
-	\begin{corollary}[3.5.7, 3.5.8; \isa{free_quotient_holds_iff}, \isa{free_quotient_initial}]
+	\begin{corollary}[3.5.7, 3.5.8]
 		\(\mathcal{T}/_{\approx_E} \models s \approx t\) sse \(s \approx_E t\). A álgebra \(\mathcal{T}(\Sigma, \emptyset)/_{\approx_E}\) é inicial em \(\mathcal{V}(E)\).
 	\end{corollary}
 
 	A álgebra inicial dá origem a uma noção de validade mais forte que \(\approx_E\):
 
-	\begin{definition}[3.5.10; \isa{ind_theory}]
-		A {\em teoria indutiva} de \(E\) é o conjunto das identidades que valem na álgebra inicial \(\mathcal{T}(\Sigma, \emptyset)/_{\approx_E}\). Ela contém \(\approx_E\) (\isa{eq_theory_subset_ind_theory}).
+	\begin{definition}[3.5.10]
+		A {\em teoria indutiva} de \(E\) é o conjunto das identidades que valem na álgebra inicial \(\mathcal{T}(\Sigma, \emptyset)/_{\approx_E}\). Ela contém \(\approx_E\).
 	\end{definition}
 
 	O livro supõe que \(\Sigma\) contém uma constante; a definição formal não precisa disso. A inclusão pode ser estrita:
 
-	\begin{fact}[Exemplo 3.5.9; \isa{commutative_inductive}, \isa{not_commutative}]
+	\begin{fact}[Exemplo 3.5.9]
 		Sejam \(\Sigma = \{a, b, f\}\), com \(f\) binária, e \(E = \{f(f(x, y), z) \approx f(x, f(y, z)),\ f(a, b) \approx f(b, a)\}\). A identidade \(f(x, y) \approx f(y, x)\) está na teoria indutiva de \(E\), mas não vale \(f(x, y) \approx_E f(y, x)\): um contramodelo é o das listas de naturais com concatenação, com \(a = b = [0]\).
 	\end{fact}
 
-	Chegamos ao Teorema de Birkhoff. Do lado sintático, o Lema 3.5.12 é o Teorema 3.1.12 restrito a \(\terms{\Sigma}{V}\).
+	Chegamos ao Teorema de Birkhoff. Do lado sintático, o lema seguinte é o \Cref{ter:3.1.12} restrito a \(\terms{\Sigma}{V}\).
 
-	\begin{lemma}[3.5.12; \isa{conv_fully_invariant_congruence}, \isa{conv_least_fully_invariant}]
+	\begin{lemma}[3.5.12]
 		\label{alg:3.5.12}
 		Se \(E \subseteq \terms{\Sigma}{V}^2\), a restrição de \(\convE{E}\) a \(\terms{\Sigma}{V}\) é a menor congruência totalmente invariante sobre \(\mathcal{T}\) que contém \(E\).
 	\end{lemma}
 
 	\begin{remark}
-		Na formalização, \(\convE{E}\) é definida sobre todos os termos, e uma conversão entre termos de \(\terms{\Sigma}{V}\) pode passar por termos com outras variáveis ou com símbolos fora de \(\Sigma\). A função \isa{clean}, que substitui tais subtermos por uma variável fixa de \(V\), leva a conversão de volta para \(\terms{\Sigma}{V}\) (\isa{clean_conv}).
+		Na formalização, \(\convE{E}\) é definida sobre todos os termos, e uma conversão entre termos de \(\terms{\Sigma}{V}\) pode passar por termos com outras variáveis ou com símbolos fora de \(\Sigma\). A função \texttt{clean}, que substitui tais subtermos por uma variável fixa de \(V\), leva a conversão de volta para \(\terms{\Sigma}{V}\).
 	\end{remark}
 
 	Do lado semântico, temos:
 
-	\begin{lemma}[3.5.13; \isa{eq_theory_least}]
+	\begin{lemma}[3.5.13]
 		\label{alg:3.5.13}
-		Se \(\equiv\) é uma congruência totalmente invariante sobre \(\mathcal{T}\) que contém \(E\), então \(\approx_E \ \subseteq \ \equiv\).
+		Se \(\equiv\) é uma congruência totalmente invariante sobre \(\mathcal{T}\) que contém \(E\), então \({\approx_E} \subseteq {\equiv}\).
 	\end{lemma}
 	\begin{proof}
 		Como \(\equiv\) é totalmente invariante e contém \(E\), temos \(\sigma s \equiv \sigma t\) para toda \(s \approx t \in E\) e toda substituição \(\sigma\) que leva \(V\) em \(\terms{\Sigma}{V}\). Pelo \Cref{alg:quotient-variety}, \(\mathcal{T}/_{\equiv}\) é modelo de \(E\). Se \(s \approx_E t\), então \(s \approx t\) vale em \(\mathcal{T}/_{\equiv}\); aplicando isso ao homomorfismo canônico \(\pi_\equiv\), obtemos \([s] = [t]\), isto é, \(s \equiv t\).
 	\end{proof}
 
-	\begin{theorem}[3.5.14, Teorema de Birkhoff; \isa{birkhoff}, \isa{derivable_iff_eq_theory}]
+	\begin{theorem}[3.5.14, Teorema de Birkhoff; \isa{birkhoff}]
 		\label{alg:birkhoff}
 		Se \(E \subseteq \terms{\Sigma}{V}^2\), então, para \(s, t \in \terms{\Sigma}{V}\),
 			\[s \convE{E} t \iff s \approx_E t, \quad\text{ou seja,}\quad E \vdash s \approx t \iff E \models s \approx t.\]
 	\end{theorem}
 	\begin{proof}
-		Pelo Lema 3.5.4(1), \(\approx_E\) é uma congruência totalmente invariante, e ela contém \(E\); pelo \Cref{alg:3.5.12}, contém \(\convE{E}\). Reciprocamente, \(\convE{E}\) é uma congruência totalmente invariante que contém \(E\) (\Cref{alg:3.5.12}), logo contém \(\approx_E\) pelo \Cref{alg:3.5.13}. A segunda forma segue do \Cref{alg:derivable-conv}.
+		Pelo \Cref{alg:3.5.4}(1), \(\approx_E\) é uma congruência totalmente invariante, e ela contém \(E\); pelo \Cref{alg:3.5.12}, contém \(\convE{E}\). Reciprocamente, \(\convE{E}\) é uma congruência totalmente invariante que contém \(E\) (\Cref{alg:3.5.12}), logo contém \(\approx_E\) pelo \Cref{alg:3.5.13}. A segunda forma segue do \Cref{alg:derivable-conv}.
 	\end{proof}
 
 	Como consequência, a restrição dos modelos na definição de \(\approx_E\) é inócua:
 
-	\begin{theorem}[\isa{eq_theory_holds}, \isa{free_quotient_extension_any}]
+	\begin{theorem}[\isa{eq_theory_holds}]
 		\label{alg:eq-theory-holds}
 		Se \(s \approx_E t\), então \(\alg{A} \models s \approx t\) para todo modelo \(\alg{A}\) de \(E\), qualquer que seja o tipo do seu suporte. Consequentemente, a propriedade universal do \Cref{alg:3.5.6} vale para modelos de qualquer tipo.
 	\end{theorem}
@@ -461,7 +466,7 @@
 
 	Por fim, as variedades são fechadas pelas três construções da Seção 3.2:
 
-	\begin{theorem}[3.5.15, direção \((1 \Rightarrow 2)\); \isa{variety_subalgebra}, \isa{variety_hom_image}, \isa{variety_product}]
+	\begin{theorem}[3.5.15, direção \((1 \Rightarrow 2)\)]
 		Toda variedade \(\mathcal{V}(E)\) é fechada por subálgebras, imagens homomórficas e produtos diretos (com suportes de tipos quaisquer).
 	\end{theorem}
 

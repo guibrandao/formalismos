@@ -1131,23 +1131,21 @@ proof -
   have \<theta>: "?\<theta> x \<in> carrier \<A>" if "x \<in> X" for x using \<phi> that by (auto simp: free_gens_def)
   have hom: "hom (term_algebra X) \<A> (eval \<A> ?\<theta>)" using alg \<theta> by (rule eval_hom)
   have "?r \<subseteq> kernel (term_algebra X) (eval \<A> ?\<theta>)"
-  proof
-    fix p assume "p \<in> ?r"
-    then obtain s t where p: "p = (s, t)" and st: "(s, t) \<in> eq_theory E"
-      and s: "s \<in> terms \<Sigma> X" and t: "t \<in> terms \<Sigma> X"
+  proof (rule subrelI)
+    fix s t assume "(s, t) \<in> ?r"
+    then have st: "(s, t) \<in> eq_theory E" and s: "s \<in> terms \<Sigma> X" and t: "t \<in> terms \<Sigma> X"
       by (auto simp: eq_theory_on_def)
     let ?a = "eval \<A> ?\<theta> s"
     let ?\<theta>' = "\<lambda>x. if x \<in> X then ?\<theta> x else ?a"
     have "?a \<in> carrier \<A>" using hom_carrier[OF hom] s by simp
     then have \<theta>': "\<forall>x \<in> V. ?\<theta>' x \<in> carrier \<A>" using \<theta> by auto
     have sV: "s \<in> terms \<Sigma> V" and tV: "t \<in> terms \<Sigma> V" using s t sub by auto
-    have "\<A> \<Turnstile> s \<approx> t" using st by (rule holds)
-    note all = iffD1[OF holds_iff_eval[OF alg sV tV] this]
-    have "eval \<A> ?\<theta>' s = eval \<A> ?\<theta>' t" by (rule all[rule_format]) (use \<theta>' in blast)
-    moreover have "eval \<A> ?\<theta>' s = eval \<A> ?\<theta> s" "eval \<A> ?\<theta>' t = eval \<A> ?\<theta> t"
+    from holds[OF st] \<theta>' have "eval \<A> ?\<theta>' s = eval \<A> ?\<theta>' t"
+      by (auto simp: holds_iff_eval[OF alg sV tV])
+    moreover have "eval \<A> ?\<theta>' s = eval \<A> ?\<theta> s" and "eval \<A> ?\<theta>' t = eval \<A> ?\<theta> t"
       using s t by (auto intro: eval_cong)
-    ultimately show "p \<in> kernel (term_algebra X) (eval \<A> ?\<theta>)"
-      using s t p by (simp add: kernel_def)
+    ultimately show "(s, t) \<in> kernel (term_algebra X) (eval \<A> ?\<theta>)"
+      using s t by (simp add: kernel_def)
   qed
   from induced_hom[OF algebra_term_algebra hom cong this]
   have h: "hom (free_quotient X E) \<A> (induced (eval \<A> ?\<theta>))"
@@ -1376,9 +1374,8 @@ text \<open>Lemma 3.5.13.\<close>
 lemma eq_theory_least:
   assumes cong: "congruence \<T> r" and fi: "fully_invariant r" and E: "E \<subseteq> r"
   shows "eq_theory E \<subseteq> r"
-proof
-  fix p assume "p \<in> eq_theory E"
-  then obtain s t where p: "p = (s, t)" and st: "(s, t) \<in> eq_theory E" by (cases p) auto
+proof (rule subrelI)
+  fix s t assume st: "(s, t) \<in> eq_theory E"
   have equiv: "equiv (terms \<Sigma> V) r" using congruence_equiv[OF cong] by simp
   have Et: "E \<subseteq> terms \<Sigma> V \<times> terms \<Sigma> V" using E equiv_type[OF equiv] by blast
   have "quotient_algebra \<T> r \<in> \<V> E"
@@ -1388,8 +1385,8 @@ proof
   moreover have "hom \<T> (quotient_algebra \<T> r) (canon r)"
     using algebra_term_algebra cong by (rule quotient_algebra(2))
   ultimately have "canon r s = canon r t" unfolding holds_def by blast
-  then show "p \<in> r"
-    using canon_eq_iff[OF equiv] eq_theory_terms[OF st] p by simp
+  then show "(s, t) \<in> r"
+    using canon_eq_iff[OF equiv] eq_theory_terms[OF st] by simp
 qed
 
 text \<open>Theorem 3.5.14 (Birkhoff): \<open>\<leftrightarrow>\<^sup>*\<^sub>E\<close> and \<open>\<approx>\<^sub>E\<close> coincide.\<close>
@@ -1451,9 +1448,14 @@ theorem eq_theory_holds:
   shows "\<A> \<Turnstile> s \<approx> t"
 proof -
   let ?r = "{(s, t). s \<in> terms \<Sigma> V \<and> t \<in> terms \<Sigma> V \<and> \<A> \<Turnstile> s \<approx> t}"
-  have "E \<subseteq> ?r" using E varietyD(2)[OF A] by auto
-  from conv_least_fully_invariant[OF holds_fully_invariant_congruence[OF varietyD(1)[OF A]] this]
-  show ?thesis using st birkhoff[OF E] by auto
+  have "congruence \<T> ?r" and "fully_invariant ?r"
+    using varietyD(1)[OF A] by (rule holds_fully_invariant_congruence)+
+  moreover have "E \<subseteq> ?r"
+    using E varietyD(2)[OF A] by auto
+  ultimately have "conv E \<inter> terms \<Sigma> V \<times> terms \<Sigma> V \<subseteq> ?r"
+    by (rule conv_least_fully_invariant)
+  with st birkhoff[OF E] show ?thesis
+    by auto
 qed
 
 text \<open>The universal property of Theorem 3.5.6 and Corollary 3.5.8 therefore holds for
@@ -1704,12 +1706,11 @@ proof
   have x: "app (Var 0) (Var 1) \<in> terms \<Sigma>_abf UNIV" and y: "app (Var 1) (Var 0) \<in> terms \<Sigma>_abf UNIV"
     by (auto intro!: app_terms terms.var)
   assume "(app (Var 0) (Var 1), app (Var 1) (Var 0)) \<in> abf.eq_theory E_abf"
-  from abf.eq_theory_holds[OF E_abf_terms lists_alg_variety this]
-  have "abf.holds lists_alg (app (Var 0) (Var 1)) (app (Var 1) (Var 0))" .
-  note all = this[unfolded abf.holds_iff_eval[OF lists_alg_algebra x y]]
-  have "abf.eval lists_alg (\<lambda>n. [n]) (app (Var 0) (Var 1)) = abf.eval lists_alg (\<lambda>n. [n]) (app (Var 1) (Var 0))"
-    by (rule all[rule_format]) (simp add: lists_alg_def)
-  then show False by (simp add: lists_alg_def)
+  then have "abf.holds lists_alg (app (Var 0) (Var 1)) (app (Var 1) (Var 0))"
+    by (rule abf.eq_theory_holds[OF E_abf_terms lists_alg_variety])
+  from this[unfolded abf.holds_iff_eval[OF lists_alg_algebra x y], rule_format, of "\<lambda>n. [n]"]
+  show False
+    by (simp add: lists_alg_def)
 qed
 
 text \<open>In the initial algebra, \<open>f\<close> is commutative on ground terms: modulo associativity, ground

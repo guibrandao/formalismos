@@ -305,11 +305,6 @@ lemma diamond_mod_iff_CR_mod:
 
 text \<open>Lemma 2.5.7\<close>
 
-lemma nf_rtrancl_eq:
-  assumes "c' \<in> nf(c)" and "c' \<rightarrow>\<^sup>* e"
-  shows "e = c'"
-  using assms(2,1) unfolding normal_form_def by (cases rule: converse_rtranclE) auto
-
 lemma WN_COH_imp_SCOH:
   assumes is_normalizing and "COH \<^bold>\<sim>"
   shows "SCOH \<^bold>\<sim>"
@@ -317,16 +312,17 @@ proof -
   have "(a, d) \<in> \<^bold>\<down>\<^sub>\<sim>"
     if ab: "(a, b) \<in> \<^bold>\<sim>" and bc: "b \<rightarrow>\<^sup>* c" and cd: "(c, d) \<in> \<^bold>\<sim>" for a b c d
   proof -
-    obtain c' where c': "c' \<in> nf(c)"
+    obtain c' where "c' \<in> nf(c)"
       using assms(1) unfolding is_normalizing_def by blast
-    then have cc': "c \<rightarrow>\<^sup>* c'" unfolding normal_form_def by blast
+    then have cc': "c \<rightarrow>\<^sup>* c'" and nf_c': "c' \<in> NF(\<^bold>\<rightarrow>)"
+      unfolding normal_form_def normal_forms_wrt_def is_reducible_wrt_def by auto
     have coh: "\<exists>e. x \<rightarrow>\<^sup>* e \<and> (e, c') \<in> \<^bold>\<sim>" if "(x, y) \<in> \<^bold>\<sim>" and "y \<rightarrow>\<^sup>* c'" for x y
     proof -
       have "(x, c') \<in> \<^bold>\<sim> O \<^bold>\<rightarrow>\<^sup>*" using that by blast
       then have "(x, c') \<in> \<^bold>\<down>\<^sub>\<sim>" using assms(2) unfolding COH_def by blast
       then obtain e e' where "x \<rightarrow>\<^sup>* e" and "(e, e') \<in> \<^bold>\<sim>" and "c' \<rightarrow>\<^sup>* e'"
         unfolding join_mod_iff by blast
-      then show ?thesis using nf_rtrancl_eq[OF c'] by blast
+      with nf_star_eq[OF nf_c' \<open>c' \<rightarrow>\<^sup>* e'\<close>] show ?thesis by blast
     qed
     have "b \<rightarrow>\<^sup>* c'" using bc cc' by (rule rtrancl_trans)
     obtain e where "a \<rightarrow>\<^sup>* e" and "(e, c') \<in> \<^bold>\<sim>"
@@ -500,98 +496,95 @@ proof -
   define r where "r = inv_image (mult (gt\<inverse>) <*lex*> less_than)
     (\<lambda>(\<tau> :: 'i list, \<sigma> :: 'i list). (lmm gt \<tau>, length \<sigma>))"
   have "wf r" unfolding r_def using wf_gt by (intro wf_inv_image wf_lex_prod wf_mult wf_less_than)
-  have main: "\<forall>a b c. set (snd p) \<subseteq> I\<^sub>v \<longrightarrow> set (fst p) \<subseteq> I\<^sub>h \<longrightarrow>
-      (a, b) \<in> steps R (snd p) \<longrightarrow> (a, c) \<in> steps R (fst p) \<longrightarrow> (b, c) \<in> ?J" for p
-    using \<open>wf r\<close>
-  proof (induction p rule: wf_induct_rule)
-    case (less p)
-    obtain \<tau> \<sigma> where p: "p = (\<tau>, \<sigma>)" by fastforce
-    have IH: "(b, c) \<in> ?J"
-      if "((\<tau>', \<sigma>'), p) \<in> r" and "set \<sigma>' \<subseteq> I\<^sub>v" and "set \<tau>' \<subseteq> I\<^sub>h"
-        and "(a, b) \<in> steps R \<sigma>'" and "(a, c) \<in> steps R \<tau>'" for \<tau>' \<sigma>' a b c
-      using less.IH[of "(\<tau>', \<sigma>')"] that by simp
-    show ?case unfolding p fst_conv snd_conv
-    proof (intro allI impI)
-      fix a b c
-      assume \<sigma>I: "set \<sigma> \<subseteq> I\<^sub>v" and \<tau>I: "set \<tau> \<subseteq> I\<^sub>h"
-        and ab: "(a, b) \<in> steps R \<sigma>" and ac: "(a, c) \<in> steps R \<tau>"
-      show "(b, c) \<in> ?J"
-      proof (cases \<sigma>)
+  have main: "(b, c) \<in> ?J"
+    if "set \<sigma> \<subseteq> I\<^sub>v" and "set \<tau> \<subseteq> I\<^sub>h" and "(a, b) \<in> steps R \<sigma>" and "(a, c) \<in> steps R \<tau>"
+    for \<tau> \<sigma> a b c
+    using \<open>wf r\<close> that
+  proof (induction "(\<tau>, \<sigma>)" arbitrary: \<tau> \<sigma> a b c rule: wf_induct_rule)
+    case less
+    note \<sigma>I = less.prems(1) and \<tau>I = less.prems(2)
+      and ab = less.prems(3) and ac = less.prems(4)
+    have IH: "(b', c') \<in> ?J"
+      if "((\<tau>', \<sigma>'), (\<tau>, \<sigma>)) \<in> r" and "set \<sigma>' \<subseteq> I\<^sub>v" and "set \<tau>' \<subseteq> I\<^sub>h"
+        and "(a', b') \<in> steps R \<sigma>'" and "(a', c') \<in> steps R \<tau>'" for \<tau>' \<sigma>' a' b' c'
+      using less.hyps[OF that] .
+    show ?case
+    proof (cases \<sigma>)
+      case Nil
+      then have "b = a" using ab by simp
+      moreover have "(a, c) \<in> ?R\<^sub>h\<^sup>*" using steps_imp_rtrancl[OF \<tau>I ac] .
+      ultimately show ?thesis by blast
+    next
+      case \<sigma>: (Cons \<alpha> \<sigma>\<^sub>1)
+      show ?thesis
+      proof (cases \<tau>)
         case Nil
-        then have "b = a" using ab by simp
-        moreover have "(a, c) \<in> ?R\<^sub>h\<^sup>*" using steps_imp_rtrancl[OF \<tau>I ac] .
+        then have "c = a" using ac by simp
+        moreover have "(a, b) \<in> ?R\<^sub>v\<^sup>*" using steps_imp_rtrancl[OF \<sigma>I ab] .
         ultimately show ?thesis by blast
       next
-        case \<sigma>: (Cons \<alpha> \<sigma>\<^sub>1)
-        show ?thesis
-        proof (cases \<tau>)
-          case Nil
-          then have "c = a" using ac by simp
-          moreover have "(a, b) \<in> ?R\<^sub>v\<^sup>*" using steps_imp_rtrancl[OF \<sigma>I ab] .
-          ultimately show ?thesis by blast
-        next
-          case \<tau>: (Cons \<beta> \<tau>\<^sub>1)
-          obtain a\<^sub>1 where aa\<^sub>1: "(a, a\<^sub>1) \<in> R \<alpha>" and a\<^sub>1b: "(a\<^sub>1, b) \<in> steps R \<sigma>\<^sub>1"
-            using ab \<sigma> by auto
-          obtain a\<^sub>2 where aa\<^sub>2: "(a, a\<^sub>2) \<in> R \<beta>" and a\<^sub>2c: "(a\<^sub>2, c) \<in> steps R \<tau>\<^sub>1"
-            using ac \<tau> by auto
-          have \<alpha>: "\<alpha> \<in> I\<^sub>v" and \<sigma>\<^sub>1I: "set \<sigma>\<^sub>1 \<subseteq> I\<^sub>v" using \<sigma>I \<sigma> by auto
-          have \<beta>: "\<beta> \<in> I\<^sub>h" and \<tau>\<^sub>1I: "set \<tau>\<^sub>1 \<subseteq> I\<^sub>h" using \<tau>I \<tau> by auto
-          \<comment> \<open>(1): Figure 2.11(i)\<close>
-          obtain \<nu> \<sigma>\<^sub>2 d\<^sub>1 e\<^sub>1 where \<nu>I: "set \<nu> \<subseteq> I\<^sub>h" and \<sigma>\<^sub>2I: "set \<sigma>\<^sub>2 \<subseteq> I\<^sub>v"
-            and a\<^sub>1d\<^sub>1: "(a\<^sub>1, d\<^sub>1) \<in> steps R \<nu>" and d\<^sub>1e\<^sub>1: "(d\<^sub>1, e\<^sub>1) \<in> E\<^sup>*"
-            and a\<^sub>2e\<^sub>1: "(a\<^sub>2, e\<^sub>1) \<in> steps R \<sigma>\<^sub>2"
-            and \<nu>\<beta>: "(lmm gt \<nu>, lmm gt [\<beta>]) \<in> (mult (gt\<inverse>))\<^sup>="
-            using diag_i[OF \<alpha> \<beta> aa\<^sub>1 aa\<^sub>2] by blast
-          \<comment> \<open>(2): induction hypothesis, since \<open>\<parallel>\<beta>\<tau>\<^sub>1\<parallel> \<succeq>\<^sub>m\<^sub>u\<^sub>l \<parallel>\<beta>\<parallel> \<succeq>\<^sub>m\<^sub>u\<^sub>l \<parallel>\<nu>\<parallel>\<close> and \<open>|\<alpha>\<sigma>\<^sub>1| > |\<sigma>\<^sub>1|\<close>\<close>
-          have "(lmm gt \<nu>, lmm gt \<tau>) \<in> (mult (gt\<inverse>))\<^sup>="
-            using mult_refl_trans[OF \<nu>\<beta> lmm_Cons_ge_single] \<tau> by simp
-          then have r\<^sub>2: "((\<nu>, \<sigma>\<^sub>1), p) \<in> r" unfolding r_def p using \<sigma> by auto
-          have "(b, d\<^sub>1) \<in> ?J" by (rule IH[OF r\<^sub>2 \<sigma>\<^sub>1I \<nu>I a\<^sub>1b a\<^sub>1d\<^sub>1])
-          then obtain p\<^sub>1 q\<^sub>1 where bp\<^sub>1: "(b, p\<^sub>1) \<in> ?R\<^sub>h\<^sup>*" and p\<^sub>1q\<^sub>1: "(p\<^sub>1, q\<^sub>1) \<in> E\<^sup>*"
-            and d\<^sub>1q\<^sub>1: "(d\<^sub>1, q\<^sub>1) \<in> ?R\<^sub>v\<^sup>*" by blast
-          \<comment> \<open>(3): Figure 2.11(ii)\<close>
-          obtain \<sigma>\<^sub>d where "set \<sigma>\<^sub>d \<subseteq> I\<^sub>v" and "(d\<^sub>1, q\<^sub>1) \<in> steps R \<sigma>\<^sub>d"
-            using rtrancl_imp_steps[OF d\<^sub>1q\<^sub>1] by blast
-          then obtain \<sigma>\<^sub>3 \<tau>\<^sub>3 r\<^sub>1 t where \<sigma>\<^sub>3I: "set \<sigma>\<^sub>3 \<subseteq> I\<^sub>v" and \<tau>\<^sub>3I: "set \<tau>\<^sub>3 \<subseteq> I\<^sub>h"
-            and e\<^sub>1r\<^sub>1: "(e\<^sub>1, r\<^sub>1) \<in> steps R \<sigma>\<^sub>3" and r\<^sub>1t: "(r\<^sub>1, t) \<in> E\<^sup>*"
-            and p\<^sub>1t: "(p\<^sub>1, t) \<in> steps R \<tau>\<^sub>3"
-            using diag_ii[of \<sigma>\<^sub>d e\<^sub>1 d\<^sub>1 q\<^sub>1 p\<^sub>1] E_rtrancl_sym[OF d\<^sub>1e\<^sub>1] E_rtrancl_sym[OF p\<^sub>1q\<^sub>1]
-            by blast
-          \<comment> \<open>(4): induction hypothesis, since \<open>\<parallel>\<beta>\<tau>\<^sub>1\<parallel> \<succ>\<^sub>m\<^sub>u\<^sub>l \<parallel>\<tau>\<^sub>1\<parallel>\<close>\<close>
-          have r\<^sub>4: "((\<tau>\<^sub>1, \<sigma>\<^sub>2 @ \<sigma>\<^sub>3), p) \<in> r"
-            unfolding r_def p using lmm_Cons_gt[of gt \<tau>\<^sub>1 \<beta>] \<tau> by simp
-          have a\<^sub>2r\<^sub>1: "(a\<^sub>2, r\<^sub>1) \<in> steps R (\<sigma>\<^sub>2 @ \<sigma>\<^sub>3)"
-            using a\<^sub>2e\<^sub>1 e\<^sub>1r\<^sub>1 by (auto simp: steps_append)
-          have \<sigma>\<^sub>2\<^sub>3I: "set (\<sigma>\<^sub>2 @ \<sigma>\<^sub>3) \<subseteq> I\<^sub>v" using \<sigma>\<^sub>2I \<sigma>\<^sub>3I by simp
-          have "(r\<^sub>1, c) \<in> ?J" by (rule IH[OF r\<^sub>4 \<sigma>\<^sub>2\<^sub>3I \<tau>\<^sub>1I a\<^sub>2r\<^sub>1 a\<^sub>2c])
-          then obtain x\<^sub>1 y\<^sub>1 where r\<^sub>1x\<^sub>1: "(r\<^sub>1, x\<^sub>1) \<in> ?R\<^sub>h\<^sup>*" and x\<^sub>1y\<^sub>1: "(x\<^sub>1, y\<^sub>1) \<in> E\<^sup>*"
-            and cy\<^sub>1: "(c, y\<^sub>1) \<in> ?R\<^sub>v\<^sup>*" by blast
-          \<comment> \<open>(5): Figure 2.11(iii)\<close>
-          obtain \<tau>\<^sub>x where "set \<tau>\<^sub>x \<subseteq> I\<^sub>h" and "(r\<^sub>1, x\<^sub>1) \<in> steps R \<tau>\<^sub>x"
-            using rtrancl_imp_steps[OF r\<^sub>1x\<^sub>1] by blast
-          then obtain \<tau>\<^sub>5 \<sigma>\<^sub>5 v u where \<tau>\<^sub>5I: "set \<tau>\<^sub>5 \<subseteq> I\<^sub>h" and \<sigma>\<^sub>5I: "set \<sigma>\<^sub>5 \<subseteq> I\<^sub>v"
-            and tv: "(t, v) \<in> steps R \<tau>\<^sub>5" and vu: "(v, u) \<in> E\<^sup>*" and y\<^sub>1u: "(y\<^sub>1, u) \<in> steps R \<sigma>\<^sub>5"
-            using diag_iii[of \<tau>\<^sub>x t r\<^sub>1 x\<^sub>1 y\<^sub>1] E_rtrancl_sym[OF r\<^sub>1t] x\<^sub>1y\<^sub>1 by blast
-          \<comment> \<open>pasting the diagrams\<close>
-          have "(b, v) \<in> ?R\<^sub>h\<^sup>*"
-            using bp\<^sub>1 steps_imp_rtrancl[OF \<tau>\<^sub>3I p\<^sub>1t] steps_imp_rtrancl[OF \<tau>\<^sub>5I tv]
-            by (meson rtrancl_trans)
-          moreover have "(c, u) \<in> ?R\<^sub>v\<^sup>*"
-            using cy\<^sub>1 steps_imp_rtrancl[OF \<sigma>\<^sub>5I y\<^sub>1u] by (meson rtrancl_trans)
-          ultimately show ?thesis using vu by blast
-        qed
+        case \<tau>: (Cons \<beta> \<tau>\<^sub>1)
+        obtain a\<^sub>1 where aa\<^sub>1: "(a, a\<^sub>1) \<in> R \<alpha>" and a\<^sub>1b: "(a\<^sub>1, b) \<in> steps R \<sigma>\<^sub>1"
+          using ab \<sigma> by auto
+        obtain a\<^sub>2 where aa\<^sub>2: "(a, a\<^sub>2) \<in> R \<beta>" and a\<^sub>2c: "(a\<^sub>2, c) \<in> steps R \<tau>\<^sub>1"
+          using ac \<tau> by auto
+        have \<alpha>: "\<alpha> \<in> I\<^sub>v" and \<sigma>\<^sub>1I: "set \<sigma>\<^sub>1 \<subseteq> I\<^sub>v" using \<sigma>I \<sigma> by auto
+        have \<beta>: "\<beta> \<in> I\<^sub>h" and \<tau>\<^sub>1I: "set \<tau>\<^sub>1 \<subseteq> I\<^sub>h" using \<tau>I \<tau> by auto
+        \<comment> \<open>(1): Figure 2.11(i)\<close>
+        obtain \<nu> \<sigma>\<^sub>2 d\<^sub>1 e\<^sub>1 where \<nu>I: "set \<nu> \<subseteq> I\<^sub>h" and \<sigma>\<^sub>2I: "set \<sigma>\<^sub>2 \<subseteq> I\<^sub>v"
+          and a\<^sub>1d\<^sub>1: "(a\<^sub>1, d\<^sub>1) \<in> steps R \<nu>" and d\<^sub>1e\<^sub>1: "(d\<^sub>1, e\<^sub>1) \<in> E\<^sup>*"
+          and a\<^sub>2e\<^sub>1: "(a\<^sub>2, e\<^sub>1) \<in> steps R \<sigma>\<^sub>2"
+          and \<nu>\<beta>: "(lmm gt \<nu>, lmm gt [\<beta>]) \<in> (mult (gt\<inverse>))\<^sup>="
+          using diag_i[OF \<alpha> \<beta> aa\<^sub>1 aa\<^sub>2] by blast
+        \<comment> \<open>(2): induction hypothesis, since \<open>\<parallel>\<beta>\<tau>\<^sub>1\<parallel> \<succeq>\<^sub>m\<^sub>u\<^sub>l \<parallel>\<beta>\<parallel> \<succeq>\<^sub>m\<^sub>u\<^sub>l \<parallel>\<nu>\<parallel>\<close> and \<open>|\<alpha>\<sigma>\<^sub>1| > |\<sigma>\<^sub>1|\<close>\<close>
+        have "(lmm gt \<nu>, lmm gt \<tau>) \<in> (mult (gt\<inverse>))\<^sup>="
+          using mult_refl_trans[OF \<nu>\<beta> lmm_Cons_ge_single] \<tau> by simp
+        then have r\<^sub>2: "((\<nu>, \<sigma>\<^sub>1), (\<tau>, \<sigma>)) \<in> r" unfolding r_def using \<sigma> by auto
+        have "(b, d\<^sub>1) \<in> ?J" by (rule IH[OF r\<^sub>2 \<sigma>\<^sub>1I \<nu>I a\<^sub>1b a\<^sub>1d\<^sub>1])
+        then obtain p\<^sub>1 q\<^sub>1 where bp\<^sub>1: "(b, p\<^sub>1) \<in> ?R\<^sub>h\<^sup>*" and p\<^sub>1q\<^sub>1: "(p\<^sub>1, q\<^sub>1) \<in> E\<^sup>*"
+          and d\<^sub>1q\<^sub>1: "(d\<^sub>1, q\<^sub>1) \<in> ?R\<^sub>v\<^sup>*" by blast
+        \<comment> \<open>(3): Figure 2.11(ii)\<close>
+        obtain \<sigma>\<^sub>d where "set \<sigma>\<^sub>d \<subseteq> I\<^sub>v" and "(d\<^sub>1, q\<^sub>1) \<in> steps R \<sigma>\<^sub>d"
+          using rtrancl_imp_steps[OF d\<^sub>1q\<^sub>1] by blast
+        then obtain \<sigma>\<^sub>3 \<tau>\<^sub>3 r\<^sub>1 t where \<sigma>\<^sub>3I: "set \<sigma>\<^sub>3 \<subseteq> I\<^sub>v" and \<tau>\<^sub>3I: "set \<tau>\<^sub>3 \<subseteq> I\<^sub>h"
+          and e\<^sub>1r\<^sub>1: "(e\<^sub>1, r\<^sub>1) \<in> steps R \<sigma>\<^sub>3" and r\<^sub>1t: "(r\<^sub>1, t) \<in> E\<^sup>*"
+          and p\<^sub>1t: "(p\<^sub>1, t) \<in> steps R \<tau>\<^sub>3"
+          using diag_ii[of \<sigma>\<^sub>d e\<^sub>1 d\<^sub>1 q\<^sub>1 p\<^sub>1] E_rtrancl_sym[OF d\<^sub>1e\<^sub>1] E_rtrancl_sym[OF p\<^sub>1q\<^sub>1]
+          by blast
+        \<comment> \<open>(4): induction hypothesis, since \<open>\<parallel>\<beta>\<tau>\<^sub>1\<parallel> \<succ>\<^sub>m\<^sub>u\<^sub>l \<parallel>\<tau>\<^sub>1\<parallel>\<close>\<close>
+        have r\<^sub>4: "((\<tau>\<^sub>1, \<sigma>\<^sub>2 @ \<sigma>\<^sub>3), (\<tau>, \<sigma>)) \<in> r"
+          unfolding r_def using lmm_Cons_gt[of gt \<tau>\<^sub>1 \<beta>] \<tau> by simp
+        have a\<^sub>2r\<^sub>1: "(a\<^sub>2, r\<^sub>1) \<in> steps R (\<sigma>\<^sub>2 @ \<sigma>\<^sub>3)"
+          using a\<^sub>2e\<^sub>1 e\<^sub>1r\<^sub>1 by (auto simp: steps_append)
+        have \<sigma>\<^sub>2\<^sub>3I: "set (\<sigma>\<^sub>2 @ \<sigma>\<^sub>3) \<subseteq> I\<^sub>v" using \<sigma>\<^sub>2I \<sigma>\<^sub>3I by simp
+        have "(r\<^sub>1, c) \<in> ?J" by (rule IH[OF r\<^sub>4 \<sigma>\<^sub>2\<^sub>3I \<tau>\<^sub>1I a\<^sub>2r\<^sub>1 a\<^sub>2c])
+        then obtain x\<^sub>1 y\<^sub>1 where r\<^sub>1x\<^sub>1: "(r\<^sub>1, x\<^sub>1) \<in> ?R\<^sub>h\<^sup>*" and x\<^sub>1y\<^sub>1: "(x\<^sub>1, y\<^sub>1) \<in> E\<^sup>*"
+          and cy\<^sub>1: "(c, y\<^sub>1) \<in> ?R\<^sub>v\<^sup>*" by blast
+        \<comment> \<open>(5): Figure 2.11(iii)\<close>
+        obtain \<tau>\<^sub>x where "set \<tau>\<^sub>x \<subseteq> I\<^sub>h" and "(r\<^sub>1, x\<^sub>1) \<in> steps R \<tau>\<^sub>x"
+          using rtrancl_imp_steps[OF r\<^sub>1x\<^sub>1] by blast
+        then obtain \<tau>\<^sub>5 \<sigma>\<^sub>5 v u where \<tau>\<^sub>5I: "set \<tau>\<^sub>5 \<subseteq> I\<^sub>h" and \<sigma>\<^sub>5I: "set \<sigma>\<^sub>5 \<subseteq> I\<^sub>v"
+          and tv: "(t, v) \<in> steps R \<tau>\<^sub>5" and vu: "(v, u) \<in> E\<^sup>*" and y\<^sub>1u: "(y\<^sub>1, u) \<in> steps R \<sigma>\<^sub>5"
+          using diag_iii[of \<tau>\<^sub>x t r\<^sub>1 x\<^sub>1 y\<^sub>1] E_rtrancl_sym[OF r\<^sub>1t] x\<^sub>1y\<^sub>1 by blast
+        \<comment> \<open>pasting the diagrams\<close>
+        have "(b, v) \<in> ?R\<^sub>h\<^sup>*"
+          using bp\<^sub>1 steps_imp_rtrancl[OF \<tau>\<^sub>3I p\<^sub>1t] steps_imp_rtrancl[OF \<tau>\<^sub>5I tv]
+          by (meson rtrancl_trans)
+        moreover have "(c, u) \<in> ?R\<^sub>v\<^sup>*"
+          using cy\<^sub>1 steps_imp_rtrancl[OF \<sigma>\<^sub>5I y\<^sub>1u] by (meson rtrancl_trans)
+        ultimately show ?thesis using vu by blast
       qed
     qed
   qed
   show ?thesis unfolding commutes_mod_iff
-  proof
-    fix x
-    assume "x \<in> (?R\<^sub>v\<^sup>*)\<inverse> O ?R\<^sub>h\<^sup>*"
-    then obtain a b c where x: "x = (b, c)" and "(a, b) \<in> ?R\<^sub>v\<^sup>*" and "(a, c) \<in> ?R\<^sub>h\<^sup>*" by blast
-    then obtain \<sigma> \<tau> where "set \<sigma> \<subseteq> I\<^sub>v" "(a, b) \<in> steps R \<sigma>" "set \<tau> \<subseteq> I\<^sub>h" "(a, c) \<in> steps R \<tau>"
+  proof (rule subrelI)
+    fix b c
+    assume "(b, c) \<in> (?R\<^sub>v\<^sup>*)\<inverse> O ?R\<^sub>h\<^sup>*"
+    then obtain a where "(a, b) \<in> ?R\<^sub>v\<^sup>*" and "(a, c) \<in> ?R\<^sub>h\<^sup>*" by blast
+    then obtain \<sigma> \<tau> where \<sigma>: "set \<sigma> \<subseteq> I\<^sub>v" "(a, b) \<in> steps R \<sigma>"
+      and \<tau>: "set \<tau> \<subseteq> I\<^sub>h" "(a, c) \<in> steps R \<tau>"
       using rtrancl_imp_steps by metis
-    then show "x \<in> ?J" using main[of "(\<tau>, \<sigma>)"] x by simp
+    from main[OF \<sigma>(1) \<tau>(1) \<sigma>(2) \<tau>(2)] show "(b, c) \<in> ?J" .
   qed
 qed
 
@@ -606,11 +599,11 @@ proof -
   interpret A: ARS_mod ?R E by unfold_locales (rule sym_E)
   have "A.SCOH (E\<^sup>*)"
     unfolding A.SCOH_def
-  proof
-    fix p
-    assume "p \<in> E\<^sup>* O ?R\<^sup>* O E\<^sup>*"
-    then obtain w x y z where p: "p = (w, z)" and "(w, x) \<in> E\<^sup>*" and "(x, y) \<in> ?R\<^sup>*"
-      and "(y, z) \<in> E\<^sup>*" by blast
+  proof (rule subrelI)
+    fix w z
+    assume "(w, z) \<in> E\<^sup>* O ?R\<^sup>* O E\<^sup>*"
+    then obtain x y where "(w, x) \<in> E\<^sup>*" and "(x, y) \<in> ?R\<^sup>*" and "(y, z) \<in> E\<^sup>*"
+      by blast
     moreover obtain \<tau> where "set \<tau> \<subseteq> I\<^sub>h" and "(x, y) \<in> steps R \<tau>"
       using rtrancl_imp_steps \<open>(x, y) \<in> ?R\<^sup>*\<close> h by metis
     ultimately obtain \<tau>' \<sigma>' v u where \<tau>'I: "set \<tau>' \<subseteq> I\<^sub>h" and \<sigma>'I: "set \<sigma>' \<subseteq> I\<^sub>v"
@@ -618,7 +611,7 @@ proof -
       using diag_iii by meson
     have "(w, v) \<in> ?R\<^sup>*" using steps_imp_rtrancl[OF \<tau>'I wv] h by simp
     moreover have "(z, u) \<in> ?R\<^sup>*" using steps_imp_rtrancl[OF \<sigma>'I zu] v by simp
-    ultimately show "p \<in> A.join_mod" unfolding p A.join_mod_iff using vu by blast
+    ultimately show "(w, z) \<in> A.join_mod" unfolding A.join_mod_iff using vu by blast
   qed
   moreover have A.CON_mod
     using labelled_commutes_mod v h
@@ -736,28 +729,38 @@ proof -
       then obtain a' d' where ba': "b \<rightarrow> a'" and a'a: "a' \<rightarrow>\<^sup>* a"
         and bd': "b \<rightarrow> d'" and d'd: "d' \<rightarrow>\<^sup>* d"
         using ba bd rstar_neq_imp_step by meson
+      \<comment> \<open>(1): \<open>LCON\<^sub>\<sim>\<close> on \<open>a' \<leftarrow> b \<rightarrow> d'\<close>\<close>
       have "(a', d') \<in> \<^bold>\<leftarrow> O \<^bold>\<rightarrow>" using ba' bd' by blast
       then have "(a', d') \<in> \<^bold>\<down>\<^sub>\<sim>" using assms(2) unfolding LCON_mod_def by blast
       then obtain x y where a'x: "a' \<rightarrow>\<^sup>* x" and xy: "(x, y) \<in> \<^bold>\<sim>" and d'y: "d' \<rightarrow>\<^sup>* y"
         by (rule join_modE)
+      \<comment> \<open>(2), (3): IH(i) at \<open>a'\<close> and at \<open>d'\<close>\<close>
       obtain p q where ap: "a \<rightarrow>\<^sup>* p" and pq: "(p, q) \<in> \<^bold>\<sim>" and xq: "x \<rightarrow>\<^sup>* q"
         using IH\<^sub>i[OF r_into_trancl[OF ba'] a'a a'x] by (rule join_modE)
       obtain r s where dr: "d \<rightarrow>\<^sup>* r" and rs: "(r, s) \<in> \<^bold>\<sim>" and ys: "y \<rightarrow>\<^sup>* s"
         using IH\<^sub>i[OF r_into_trancl[OF bd'] d'd d'y] by (rule join_modE)
+      \<comment> \<open>(4): IH(ii) at \<open>x\<close> on \<open>y \<sim> x \<rightarrow>\<^sup>* q \<sim> p\<close>\<close>
       obtain t t' where yt: "y \<rightarrow>\<^sup>* t" and tt': "(t, t') \<in> \<^bold>\<sim>" and pt': "p \<rightarrow>\<^sup>* t'"
         using IH\<^sub>i\<^sub>i[OF plus[OF ba' a'x] sim_sym[OF xy] xq sim_sym[OF pq]] by (rule join_modE)
+      \<comment> \<open>(5): IH(i) at \<open>y\<close> on \<open>s \<^sup>*\<leftarrow> y \<rightarrow>\<^sup>* t\<close>\<close>
       have b_y: "b \<rightarrow>\<^sup>+ y" using plus[OF bd' d'y] .
       obtain \<alpha> \<beta> where s\<alpha>: "s \<rightarrow>\<^sup>* \<alpha>" and \<alpha>\<beta>: "(\<alpha>, \<beta>) \<in> \<^bold>\<sim>" and t\<beta>: "t \<rightarrow>\<^sup>* \<beta>"
         using IH\<^sub>i[OF b_y ys yt] by (rule join_modE)
+      \<comment> \<open>(6), (7): IH(ii) at \<open>t\<close> and at \<open>s\<close>, pasting the bottom boundary\<close>
       obtain \<gamma> \<delta> where t'\<gamma>: "t' \<rightarrow>\<^sup>* \<gamma>" and \<gamma>\<delta>: "(\<gamma>, \<delta>) \<in> \<^bold>\<sim>" and \<alpha>\<delta>: "\<alpha> \<rightarrow>\<^sup>* \<delta>"
         using IH\<^sub>i\<^sub>i[OF trancl_rtrancl_trancl[OF b_y yt] sim_sym[OF tt'] t\<beta> sim_sym[OF \<alpha>\<beta>]]
         by (rule join_modE)
       obtain \<epsilon> \<zeta> where r\<epsilon>: "r \<rightarrow>\<^sup>* \<epsilon>" and \<epsilon>\<zeta>: "(\<epsilon>, \<zeta>) \<in> \<^bold>\<sim>" and \<gamma>\<zeta>: "\<gamma> \<rightarrow>\<^sup>* \<zeta>"
         using IH\<^sub>i\<^sub>i[OF trancl_rtrancl_trancl[OF b_y ys] rs rtrancl_trans[OF s\<alpha> \<alpha>\<delta>] sim_sym[OF \<gamma>\<delta>]]
         by (rule join_modE)
-      show ?thesis
-        using rtrancl_trans[OF rtrancl_trans[OF ap pt'] rtrancl_trans[OF t'\<gamma> \<gamma>\<zeta>]]
-          sim_sym[OF \<epsilon>\<zeta>] rtrancl_trans[OF dr r\<epsilon>] by (rule join_modI)
+      have "a \<rightarrow>\<^sup>* \<zeta>"
+        using ap pt' t'\<gamma> \<gamma>\<zeta> by (meson rtrancl_trans)
+      moreover have "(\<zeta>, \<epsilon>) \<in> \<^bold>\<sim>"
+        using \<epsilon>\<zeta> by (rule sim_sym)
+      moreover have "d \<rightarrow>\<^sup>* \<epsilon>"
+        using dr r\<epsilon> by (rule rtrancl_trans)
+      ultimately show ?thesis
+        by (rule join_modI)
     qed
     moreover
     \<comment> \<open>(ii), Figure 2.14\<close>
@@ -784,19 +787,21 @@ proof -
       obtain k l where dk: "d \<rightarrow>\<^sup>* k" and kl: "(k, l) \<in> \<^bold>\<sim>" and jl: "j \<rightarrow>\<^sup>* l"
         using IH\<^sub>i\<^sub>i[OF plus[OF bc' c'c] sim_sym[OF cd] rtrancl_trans[OF ch hi] sim_sym[OF ji]]
         by (rule join_modE)
-      show ?thesis
-        using rtrancl_trans[OF rtrancl_trans[OF af fj] jl] sim_sym[OF kl] dk by (rule join_modI)
+      have "a \<rightarrow>\<^sup>* l"
+        using af fj jl by (meson rtrancl_trans)
+      from this sim_sym[OF kl] dk show ?thesis
+        by (rule join_modI)
     qed
     ultimately show ?case by blast
   qed
   have CON_mod
     unfolding CON_mod_def
-  proof
-    fix p
-    assume "p \<in> \<^sup>*\<^bold>\<leftarrow> O \<^bold>\<rightarrow>\<^sup>*"
-    then obtain a b d where "p = (a, d)" and "b \<rightarrow>\<^sup>* a" and "b \<rightarrow>\<^sup>* d"
+  proof (rule subrelI)
+    fix a d
+    assume "(a, d) \<in> \<^sup>*\<^bold>\<leftarrow> O \<^bold>\<rightarrow>\<^sup>*"
+    then obtain b where "b \<rightarrow>\<^sup>* a" and "b \<rightarrow>\<^sup>* d"
       by (auto simp: rtrancl_converse)
-    then show "p \<in> \<^bold>\<down>\<^sub>\<sim>" using main by blast
+    then show "(a, d) \<in> \<^bold>\<down>\<^sub>\<sim>" using main by blast
   qed
   moreover have "SCOH \<^bold>\<sim>"
     unfolding SCOH_def using main by blast

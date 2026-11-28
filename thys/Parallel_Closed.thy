@@ -38,8 +38,15 @@ lemma overlap_sym: "overlap P\<^sub>0 P\<^sub>1 = overlap P\<^sub>1 P\<^sub>0"
 lemma overlap_size_sym: "overlap_size s P\<^sub>0 P\<^sub>1 = overlap_size s P\<^sub>1 P\<^sub>0"
   unfolding overlap_size_def by (simp add: overlap_sym)
 
-lemma finite_overlap: "P\<^sub>0 \<subseteq> poss s \<Longrightarrow> P\<^sub>1 \<subseteq> poss s \<Longrightarrow> finite (overlap P\<^sub>0 P\<^sub>1)"
-  unfolding overlap_def by (auto intro: finite_subset)
+lemma finite_overlap:
+  assumes "P\<^sub>0 \<subseteq> poss s" and "P\<^sub>1 \<subseteq> poss s"
+  shows "finite (overlap P\<^sub>0 P\<^sub>1)"
+proof -
+  have "overlap P\<^sub>0 P\<^sub>1 \<subseteq> poss s"
+    using assms unfolding overlap_def by blast
+  then show ?thesis
+    by (rule finite_subset) simp
+qed
 
 lemma term_size_pos: "0 < term_size t"
 proof -
@@ -91,32 +98,36 @@ proof -
     then show ?thesis using prefix_le_cases unfolding Y_def parallel_def by blast
   qed
   have Ypar: "parallel_set (Y p)" if p: "p \<in> P\<^sub>0" for p
-    unfolding parallel_set_def
-  proof (intro ballI)
-    fix y y' assume y: "y \<in> Y p" and y': "y' \<in> Y p"
-    have eq: "z = p" if "z \<in> Y p" "z \<in> P\<^sub>0" for z
-      using that p P0(1) unfolding Y_def parallel_set_def parallel_def by blast
-    have in1: "z \<in> P\<^sub>1" if "z \<in> Y p" "z \<noteq> p" for z
-      using that eq unfolding Y_def overlap_def by blast
-    have same: "z = z'" if z: "z \<in> Y p" "z = p" and z': "z' \<in> Y p" "z' \<noteq> p" for z z'
-    proof -
-      have y'1: "z' \<in> P\<^sub>1" "p \<le>\<^sub>p z'" using in1[OF z'] z'(1) unfolding Y_def by auto
-      have "p = z'"
+  proof (cases "p \<in> Y p")
+    case True
+    \<comment> \<open>If \<open>p\<close> itself lies in the overlap, either \<open>p \<in> P\<^sub>1\<close> or some \<open>q \<in> P\<^sub>1\<close> lies above \<open>p\<close>;
+        in both cases no strict descendant of \<open>p\<close> can belong to \<open>P\<^sub>0\<close> or \<open>P\<^sub>1\<close>, so \<open>Y p \<subseteq> {p}\<close>.\<close>
+    have "y = p" if y: "y \<in> Y p" for y
+    proof (rule ccontr)
+      assume "y \<noteq> p"
+      with y p P0(1) have y1: "y \<in> P\<^sub>1" and py: "p \<le>\<^sub>p y"
+        unfolding Y_def overlap_def parallel_set_def parallel_def by blast+
+      show False
       proof (cases "p \<in> P\<^sub>1")
         case True
-        then show ?thesis using y'1 P1(1) unfolding parallel_set_def parallel_def by blast
+        with y1 py \<open>y \<noteq> p\<close> P1(1) show False
+          unfolding parallel_set_def parallel_def by blast
       next
         case False
-        then obtain q where q: "q \<in> P\<^sub>1" "q \<le>\<^sub>p p" using z unfolding Y_def overlap_def by blast
-        then have "q = z'" using y'1 P1(1) prefix_le_trans
+        with True obtain q where "q \<in> P\<^sub>1" and "q \<le>\<^sub>p p"
+          unfolding Y_def overlap_def by blast
+        with y1 py \<open>y \<noteq> p\<close> P1(1) prefix_le_trans prefix_le_antisym show False
           unfolding parallel_set_def parallel_def by blast
-        then show ?thesis using q(2) y'1(2) prefix_le_antisym by blast
       qed
-      then show ?thesis using z(2) by simp
     qed
-    have "y \<parallel> y' \<or> y = y'" if "y \<noteq> p" "y' \<noteq> p"
-      using in1[OF y that(1)] in1[OF y' that(2)] P1(1) unfolding parallel_set_def by blast
-    then show "y \<parallel> y' \<or> y = y'" using same[OF y _ y'] same[OF y' _ y] by blast
+    then have "Y p \<subseteq> {p}" by blast
+    then show ?thesis by (rule parallel_set_subset[rotated]) simp
+  next
+    case False
+    \<comment> \<open>Otherwise every \<open>y \<in> Y p\<close> is strictly below \<open>p \<in> P\<^sub>0\<close>, hence belongs to \<open>P\<^sub>1\<close>.\<close>
+    then have "Y p \<subseteq> P\<^sub>1"
+      using p P0(1) unfolding Y_def overlap_def parallel_set_def parallel_def by blast
+    with P1(1) show ?thesis by (rule parallel_set_subset)
   qed
   have Ybound: "(\<Sum>y \<in> Y p. term_size (s |_ y)) \<le> term_size (s |_ p)" if p: "p \<in> P\<^sub>0" for p
   proof -

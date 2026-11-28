@@ -2,21 +2,19 @@
 \section{Unificação (Cap. 4)}
 %=======================================================================
 
-	Para definir pares críticos precisamos saber que dois termos unificáveis têm um unificador mais geral. Esta seção, que segue a Seção 4.5 de~\cite{BN98}, prova esse fato.
-
-	Os pares críticos do Capítulo 6 são definidos por meio de unificadores mais gerais. Precisamos, portanto, de que todo problema de unificação solúvel tenha um unificador mais geral (Teorema 4.5.8). Como no livro, o argumento segue as regras de transformação Delete, Decompose, Orient e Eliminate; mas, como só nos interessa a existência, não definimos o algoritmo e provamos o resultado diretamente por indução.
+	Para definir pares críticos na \Cref{sec:confluencia} (Capítulo 6 de~\cite{BN98}), precisamos de que todo problema de unificação finito e solúvel tenha um unificador mais geral (\Cref{uni:4.5.8}; Seção 4.5 de~\cite{BN98}). Como no livro, o argumento segue as regras de transformação Delete, Decompose, Orient e Eliminate; mas, como só nos interessa a existência, não definimos o algoritmo e provamos o resultado diretamente por indução bem fundada.
 
 %-----------------------------------------------------------------------
 \subsection{Unificadores}
 %-----------------------------------------------------------------------
 
-	\begin{definition}[4.5.1; \isa{unifiers}, \isa{unifiable}, \isa{is_mgu}]
+	\begin{definition}[4.5.1]
 		Um {\em problema de unificação} é um conjunto \(S = \{s_1 \stackrel{?}{=} t_1, \ldots, s_n \stackrel{?}{=} t_n\}\) de pares de termos. Uma substituição \(\sigma\) é um {\em unificador} de \(S\) se \(\sigma s_i = \sigma t_i\) para todo \(i\); \(S\) é {\em unificável} se tem algum unificador. Um unificador \(\theta\) de \(S\) é {\em mais geral} (mgu) se para todo unificador \(\tau\) de \(S\) existe \(\delta\) com \(\tau = \delta\theta\).
 	\end{definition}
 
-	Dois problemas com os mesmos unificadores têm, evidentemente, os mesmos mgus (\isa{is_mgu_cong}), e os unificadores não dependem da orientação das equações (\isa{unifiers_insert_swap}). Os dois lemas a seguir justificam as regras que tratam de variáveis: o primeiro é o {\em occurs check}, e o segundo mostra que a regra Eliminate preserva mgus.
+	Dois problemas com os mesmos unificadores têm, evidentemente, os mesmos mgus, e os unificadores não dependem da orientação das equações. Os dois lemas a seguir justificam as regras que tratam de variáveis: o primeiro é o {\em occurs check}, e o segundo mostra que a regra Eliminate preserva mgus.
 
-	\begin{lemma}[\isa{occurs_check}]
+	\begin{lemma}
 		\label{uni:occurs}
 		Se \(x \in \vars{t}\) e \(t \neq x\), então \(\sigma(x) \neq \sigma t\) para toda substituição \(\sigma\).
 	\end{lemma}
@@ -24,7 +22,7 @@
 		Como \(x\) ocorre propriamente em \(t\), \(\sigma(x)\) ocorre propriamente em \(\sigma t\); logo \(\sigma(x)\) é estritamente menor que \(\sigma t\), e os dois são distintos.
 	\end{proof}
 
-	\begin{lemma}[Eliminate; \isa{is_mgu_eliminate}]
+	\begin{lemma}[Eliminate]
 		\label{uni:eliminate}
 		Sejam \(x \notin \vars{u}\), \(\rho := \{x \mapsto u\}\) e \(S\) um problema. Se \(\theta\) é mgu de \(\rho S := \{\rho s \stackrel{?}{=} \rho t \mid s \stackrel{?}{=} t \in S\}\), então \(\theta\rho\) é mgu de \(\{x \stackrel{?}{=} u\} \cup S\).
 	\end{lemma}
@@ -36,7 +34,7 @@
 \subsection{Existência de unificadores mais gerais}
 %-----------------------------------------------------------------------
 
-	Para um problema \(S\), sejam \(\vars{S}\) o conjunto das variáveis que ocorrem em \(S\) (\isa{eqs_vars}) e \(|S| := \sum_{s \stackrel{?}{=} t \in S}(|s| + |t| + 1)\) o seu tamanho (\isa{eqs_size}). Como na prova de terminação de Unify no livro, cada regra de transformação diminui o par \((|\vars{S}|, |S|)\) na ordem lexicográfica.
+	Para um problema \(S\), sejam \(\vars{S}\) o conjunto das variáveis que ocorrem em \(S\) e \(|S| := \sum_{s \stackrel{?}{=} t \in S}(|s| + |t| + 1)\) o seu tamanho. Como na prova de terminação de Unify no livro, cada regra de transformação diminui o par \((|\vars{S}|, |S|)\) na ordem lexicográfica.
 
 	\begin{theorem}[4.5.8, existência; \isa{mgu_exists}]
 		\label{uni:4.5.8}
@@ -51,9 +49,9 @@
 		\end{itemize}
 	\end{proof}
 
-	No Capítulo 6 o teorema é usado na seguinte forma.
+	Na \Cref{sec:confluencia} o teorema é usado na seguinte forma.
 
-	\begin{corollary}[\isa{mgu_exists_pair}]
+	\begin{corollary}
 		\label{uni:pair}
 		Se \(\sigma s = \sigma t\), então existem um mgu \(\theta\) de \(\{s \stackrel{?}{=} t\}\) e uma substituição \(\delta\) com \(\sigma = \delta\theta\).
 	\end{corollary}

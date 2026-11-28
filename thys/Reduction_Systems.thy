@@ -1,10 +1,10 @@
 theory Reduction_Systems
-imports Main
+  imports Main
 begin
 
 section \<open>Abstract reduction systems\<close>
 
-text\<open>Baader \& Nipkow, Definition 2.1.1: an abstract reduction system is a pair \<open>(A, \<rightarrow>)\<close>
+text \<open>Baader \& Nipkow, Definition 2.1.1: an abstract reduction system is a pair \<open>(A, \<rightarrow>)\<close>
   of a set \<open>A\<close> and a binary relation \<open>\<rightarrow>\<close> on \<open>A\<close>. In HOL the carrier \<open>A\<close> is the type \<open>'a\<close>,
   so an ARS is just a relation \<open>\<^bold>\<rightarrow> :: 'a rel\<close>. All relational notions (closures,
   inverse, composition, powers, well-foundedness) are the ones of HOL's library:
@@ -68,7 +68,7 @@ abbreviation symm_finite_steps :: "'a \<Rightarrow> 'a \<Rightarrow> bool" (\<op
   "a \<leftrightarrow>\<^sup>* b \<equiv> (a, b) \<in> \<^bold>\<leftrightarrow>\<^sup>*"
 
 lemma n_steps_trans:
-  assumes "x \<rightarrow>\<^sup>m y" "y \<rightarrow>\<^sup>n z"
+  assumes "x \<rightarrow>\<^sup>m y" and "y \<rightarrow>\<^sup>n z"
   shows "x \<rightarrow>\<^sup>(m+n) z"
   using assms by (auto simp: relpow_add)
 
@@ -78,7 +78,7 @@ lemma n_steps_imp_refl_trans:
   using assms by (rule relpow_imp_rtrancl)
 
 lemma inv_rstar_iff:
-  shows "a \<^sup>*\<leftarrow> b \<longleftrightarrow> b \<rightarrow>\<^sup>* a"
+  "a \<^sup>*\<leftarrow> b \<longleftrightarrow> b \<rightarrow>\<^sup>* a"
   by (simp add: rtrancl_converse)
 
 lemma rstar_trans:
@@ -93,82 +93,84 @@ lemma rstar_neq_imp_step:
 
 subsection \<open>Normal forms\<close>
 
-definition is_reductible_wrt :: "'a \<Rightarrow> 'a rel \<Rightarrow> bool" where
-  "is_reductible_wrt x r \<equiv> \<exists> y. (x, y) \<in> r"
+definition is_reducible_wrt :: "'a \<Rightarrow> 'a rel \<Rightarrow> bool" where
+  "is_reducible_wrt x r \<equiv> \<exists>y. (x, y) \<in> r"
 
-definition is_reductible :: "'a \<Rightarrow> bool" where
-  "is_reductible x = is_reductible_wrt x \<^bold>\<rightarrow>"
+definition is_reducible :: "'a \<Rightarrow> bool" where
+  "is_reducible x = is_reducible_wrt x \<^bold>\<rightarrow>"
 
 definition is_in_normal_form :: "'a \<Rightarrow> bool" where
-  "is_in_normal_form x \<equiv> \<nexists> y. x \<rightarrow> y"
+  "is_in_normal_form x \<equiv> \<nexists>y. x \<rightarrow> y"
 
-definition normal_form :: "'a \<Rightarrow> 'a set" (\<open>nf'( _ ')\<close> ) where
-  "nf(x) \<equiv> {y. x \<rightarrow>\<^sup>* y \<and> (\<nexists> z. y \<rightarrow> z)}"
+definition normal_form :: "'a \<Rightarrow> 'a set" (\<open>nf'( _ ')\<close>) where
+  "nf(x) \<equiv> {y. x \<rightarrow>\<^sup>* y \<and> (\<nexists>z. y \<rightarrow> z)}"
 
 definition normal_forms_wrt :: "'a rel \<Rightarrow> 'a set" (\<open>NF'(_')\<close>) where
-  "NF(r) \<equiv> {x. \<not> is_reductible_wrt x r}"
+  "NF(r) \<equiv> {x. \<not> is_reducible_wrt x r}"
 
 lemma nf_empty_exists_y:
   assumes "nf(x) = {}"
-  shows "\<exists> y. x \<rightarrow> y"
+  shows "\<exists>y. x \<rightarrow> y"
   using assms unfolding normal_form_def by auto
 
 lemma nf_nonempty_exists_y:
   assumes "nf(x) \<noteq> {}"
-  shows "\<exists> y. (\<exists> n. x \<rightarrow>\<^sup>n y) \<and> (\<nexists> z. y \<rightarrow> z)"
+  shows "\<exists>y. (\<exists>n. x \<rightarrow>\<^sup>n y) \<and> (\<nexists>z. y \<rightarrow> z)"
   using assms rtrancl_imp_relpow unfolding normal_form_def by blast
 
 lemma exists_y_reds_then_nonempty:
-  assumes "\<exists> y. (\<exists> n. x \<rightarrow>\<^sup>n y) \<and> (\<nexists> z. y \<rightarrow> z)"
+  assumes "\<exists>y. (\<exists>n. x \<rightarrow>\<^sup>n y) \<and> (\<nexists>z. y \<rightarrow> z)"
   shows "nf(x) \<noteq> {}"
   using assms relpow_imp_rtrancl unfolding normal_form_def by blast
 
 lemma nf_empty_reachable:
-  assumes "nf(x) = {}"
-      and "x \<rightarrow>\<^sup>* y"
+  assumes "nf(x) = {}" and "x \<rightarrow>\<^sup>* y"
   shows "nf(y) = {}"
   using assms unfolding normal_form_def by (blast intro: rtrancl_trans)
 
 lemma nf_star_eq:
-  assumes "x \<in> NF(\<^bold>\<rightarrow>)"
-      and "x \<rightarrow>\<^sup>* y"
-    shows "x = y"
-  using assms(2,1) by (cases rule: converse_rtranclE)
-    (auto simp: normal_forms_wrt_def is_reductible_wrt_def)
+  assumes "x \<in> NF(\<^bold>\<rightarrow>)" and "x \<rightarrow>\<^sup>* y"
+  shows "x = y"
+  using assms(2,1)
+  by (cases rule: converse_rtranclE) (auto simp: normal_forms_wrt_def is_reducible_wrt_def)
 
 definition only_normal_form_of :: "'a \<Rightarrow> 'a option" (\<open>_\<down>\<close> [100] 100) where
   "x\<down> \<equiv> (if \<exists>!y. y \<in> nf(x) then Some (THE y. y \<in> nf(x)) else None)"
 
 subsection \<open>Confluence and termination properties\<close>
 
-definition joinable :: "'a \<Rightarrow> 'a \<Rightarrow> bool" (\<open>_ \<down> _\<close> [60,60] 60) where
-  "x \<down> y \<equiv> \<exists> z. x \<rightarrow>\<^sup>* z \<and> z \<^sup>*\<leftarrow> y"
+definition joinable :: "'a \<Rightarrow> 'a \<Rightarrow> bool" (\<open>_ \<down> _\<close> [60, 60] 60) where
+  "x \<down> y \<equiv> \<exists>z. x \<rightarrow>\<^sup>* z \<and> z \<^sup>*\<leftarrow> y"
+
+lemma joinable_iff:
+  "x \<down> y \<longleftrightarrow> (\<exists>z. x \<rightarrow>\<^sup>* z \<and> y \<rightarrow>\<^sup>* z)"
+  unfolding joinable_def inv_rstar_iff ..
 
 abbreviation joinable_set :: "'a rel" (\<open>\<^bold>\<down>\<close>) where
   "\<^bold>\<down> \<equiv> \<^bold>\<rightarrow>\<^sup>* O \<^sup>*\<^bold>\<leftarrow>"
 
 definition is_church_rosser :: bool (\<open>CR\<close>) where
-  "is_church_rosser \<equiv> \<forall> x y. x \<leftrightarrow>\<^sup>* y \<longrightarrow> x \<down> y"
+  "is_church_rosser \<equiv> \<forall>x y. x \<leftrightarrow>\<^sup>* y \<longrightarrow> x \<down> y"
 
 lemma church_rosser_equivalence [simp]:
-  shows "is_church_rosser = (\<^bold>\<leftrightarrow>\<^sup>* \<subseteq> \<^bold>\<down>)"
+  "is_church_rosser = (\<^bold>\<leftrightarrow>\<^sup>* \<subseteq> \<^bold>\<down>)"
   unfolding joinable_def is_church_rosser_def by auto
 
 definition is_confluent :: bool where
-  "is_confluent \<equiv> \<forall> x y\<^sub>1 y\<^sub>2. (y\<^sub>1 \<^sup>*\<leftarrow> x \<and> x \<rightarrow>\<^sup>* y\<^sub>2) \<longrightarrow> y\<^sub>1 \<down> y\<^sub>2"
+  "is_confluent \<equiv> \<forall>x y\<^sub>1 y\<^sub>2. y\<^sub>1 \<^sup>*\<leftarrow> x \<and> x \<rightarrow>\<^sup>* y\<^sub>2 \<longrightarrow> y\<^sub>1 \<down> y\<^sub>2"
 
 lemma confluent_equivalence [simp]:
-  shows "is_confluent = (\<^sup>*\<^bold>\<leftarrow> O \<^bold>\<rightarrow>\<^sup>* \<subseteq> \<^bold>\<down>)"
+  "is_confluent = (\<^sup>*\<^bold>\<leftarrow> O \<^bold>\<rightarrow>\<^sup>* \<subseteq> \<^bold>\<down>)"
   unfolding joinable_def is_confluent_def relcomp_unfold by blast
 
 definition is_normalizing :: bool where
-  "is_normalizing \<equiv> \<forall> x. \<exists> y. y \<in> nf(x)"
+  "is_normalizing \<equiv> \<forall>x. \<exists>y. y \<in> nf(x)"
 
 definition is_terminating :: bool where
-  "is_terminating \<equiv> \<not> (\<exists>f. \<forall>n. f n \<rightarrow> f (Suc n))"
+  "is_terminating \<equiv> \<nexists>f. \<forall>n. f n \<rightarrow> f (Suc n)"
 
 definition is_convergent :: bool where
- "is_convergent \<equiv> is_terminating \<and> is_confluent"
+  "is_convergent \<equiv> is_terminating \<and> is_confluent"
 
 definition choose_red :: "'a \<Rightarrow> 'a" where
   "choose_red x = (SOME y. x \<rightarrow> y)"
@@ -176,138 +178,96 @@ definition choose_red :: "'a \<Rightarrow> 'a" where
 lemma nf_empty_then_choose_red:
   assumes "nf(x) = {}"
   shows "x \<rightarrow> choose_red x"
-proof-
-  obtain y where "x \<rightarrow> y"
-    using nf_empty_exists_y[OF assms]
-    by auto
-  thus "x \<rightarrow> choose_red x"
-    unfolding choose_red_def
-    by (rule someI)
+proof -
+  from nf_empty_exists_y[OF assms] obtain y where "x \<rightarrow> y" ..
+  then show "x \<rightarrow> choose_red x"
+    unfolding choose_red_def by (rule someI)
 qed
 
 fun reduction_seq :: "'a \<Rightarrow> nat \<Rightarrow> 'a" where
-  "reduction_seq x 0 = x" |
-  "reduction_seq x (Suc n) = choose_red (reduction_seq x n)"
+  "reduction_seq x 0 = x"
+| "reduction_seq x (Suc n) = choose_red (reduction_seq x n)"
 
 lemma reduction_seq_reachable:
   assumes "nf(x) = {}"
-  shows "(reduction_seq x 0) \<rightarrow>\<^sup>* (reduction_seq x n)"
-proof(induct n)
+  shows "x \<rightarrow>\<^sup>* (reduction_seq x n)"
+proof (induct n)
   case 0
-  show "(reduction_seq x 0) \<rightarrow>\<^sup>* (reduction_seq x 0)"
-    by simp
+  show ?case by simp
 next
   case (Suc m)
-  have ih: "(reduction_seq x 0) \<rightarrow>\<^sup>* (reduction_seq x m)" by fact
-  hence nf_empty: "nf(reduction_seq x m) = {}"
-    using nf_empty_reachable reduction_seq.simps(1) assms by simp
-  have step: "reduction_seq x m \<rightarrow> reduction_seq x (Suc m)"
-    unfolding reduction_seq.simps using nf_empty_then_choose_red[OF nf_empty] by simp
-  then show "(reduction_seq x 0) \<rightarrow>\<^sup>* (reduction_seq x (Suc m))"
-    using ih by (rule rtrancl_into_rtrancl[rotated])
+  then have "nf(reduction_seq x m) = {}"
+    using nf_empty_reachable[OF assms] by simp
+  then have "reduction_seq x m \<rightarrow> reduction_seq x (Suc m)"
+    using nf_empty_then_choose_red by simp
+  with Suc show ?case
+    by (rule rtrancl_into_rtrancl)
 qed
 
 lemma nf_empty_then_infinite_reduction:
   assumes "nf(x) = {}"
   shows "\<exists>f. f 0 = x \<and> (\<forall>n. f n \<rightarrow> f (Suc n))"
-proof-
+proof -
   let ?f = "reduction_seq x"
-  have nf_empty: "nf(?f n) = {}" for n
-    using assms nf_empty_reachable reduction_seq.simps(1) reduction_seq_reachable
-    by simp
-  have step: "\<forall>n. ?f n \<rightarrow> ?f (Suc n)"
-    using nf_empty_then_choose_red[OF nf_empty] by simp
-  thus "\<exists>f. f 0 = x \<and> (\<forall>n. f n \<rightarrow> f (Suc n))"
-    using step reduction_seq.simps(1) by blast
+  have "nf(?f n) = {}" for n
+    using nf_empty_reachable[OF assms reduction_seq_reachable[OF assms]] .
+  then have "?f n \<rightarrow> ?f (Suc n)" for n
+    using nf_empty_then_choose_red by simp
+  then show ?thesis
+    by (intro exI[of _ ?f]) simp
 qed
 
 lemma terminating_is_normalizing:
   assumes is_terminating
   shows is_normalizing
-proof(rule ccontr)
+proof (rule ccontr)
   assume "\<not> is_normalizing"
-  hence "\<exists> x. \<exists>f. f 0 = x \<and> (\<forall>n. f n \<rightarrow> f (Suc n))"
-   using nf_empty_then_infinite_reduction is_normalizing_def by blast
-  hence "\<not> is_terminating"
-    unfolding is_terminating_def by simp
-  then show False
-    using assms by simp
+  then obtain x where "nf(x) = {}"
+    unfolding is_normalizing_def by blast
+  from nf_empty_then_infinite_reduction[OF this] show False
+    using assms unfolding is_terminating_def by blast
 qed
-
-(*Fim da Aula 1*)
 
 subsection \<open>Termination and well-foundedness\<close>
 
 definition my_wf :: bool where
-  "my_wf \<equiv> (\<forall> P. (\<forall> x. (\<forall> y. x \<rightarrow> y \<longrightarrow> P y) \<longrightarrow> P x) \<longrightarrow> (\<forall>x. P x))"
+  "my_wf \<equiv> \<forall>P. (\<forall>x. (\<forall>y. x \<rightarrow> y \<longrightarrow> P y) \<longrightarrow> P x) \<longrightarrow> (\<forall>x. P x)"
 
 lemma my_wf_eq:
-  shows "my_wf = wf \<^bold>\<leftarrow>"
+  "my_wf = wf \<^bold>\<leftarrow>"
   unfolding my_wf_def wf_def by simp
 
-lemma my_wf_induct:
+lemma my_wf_induct [consumes 1, case_names less, induct pred: my_wf]:
   assumes "my_wf"
-    and "\<And>x. \<forall>y. x \<rightarrow> y \<longrightarrow> P y \<Longrightarrow> P x"
+    and "\<And>x. (\<And>y. x \<rightarrow> y \<Longrightarrow> P y) \<Longrightarrow> P x"
   shows "P a"
   using assms unfolding my_wf_def by blast
 
-lemmas my_wf_induct_rule = my_wf_induct [rule_format, consumes 1, case_names less, induct set: my_wf]
+lemmas my_wf_induct_rule = my_wf_induct
 
 lemma wf_is_terminating:
   assumes "my_wf"
   shows "is_terminating"
-proof-
-  have hP: "\<forall>x. (\<forall>y. x \<rightarrow> y \<longrightarrow>
-          \<not> (\<exists>f. f 0 = y \<and> (\<forall>n. f n \<rightarrow> f (Suc n))))
-        \<longrightarrow>
-        \<not> (\<exists>f. f 0 = x \<and> (\<forall>n. f n \<rightarrow> f (Suc n)))"
-  proof(rule allI, rule impI)
-    fix x
-    assume IH:
-      "\<forall>y. x \<rightarrow> y \<longrightarrow>
-        \<not> (\<exists>f. f 0 = y \<and> (\<forall>n. f n \<rightarrow> f (Suc n)))"
-
-    show "\<not> (\<exists>f. f 0 = x \<and> (\<forall>n. f n \<rightarrow> f (Suc n)))"
+proof -
+  have "\<nexists>f. f 0 = x \<and> (\<forall>n. f n \<rightarrow> f (Suc n))" for x
+    using assms
+  proof (induct x rule: my_wf_induct)
+    case (less x)
+    show ?case
     proof
       assume "\<exists>f. f 0 = x \<and> (\<forall>n. f n \<rightarrow> f (Suc n))"
-      then obtain f where
-        hf0: "f 0 = x"
-        and hf: "\<forall>n. f n \<rightarrow> f (Suc n)"
+      then obtain f where f0: "f 0 = x" and steps: "\<forall>n. f n \<rightarrow> f (Suc n)"
         by blast
-      have "x \<rightarrow> (f 1)"
-        using hf0 hf by auto
-      hence no_inf:
-          "\<not> (\<exists>g. g 0 = f 1 \<and> (\<forall>n. g n \<rightarrow> g (Suc n)))"
-        using IH by blast
-      moreover have inf:
-          "\<exists>g. g 0 = f 1 \<and> (\<forall>n. g n \<rightarrow> g (Suc n))"
-      proof-
-        let ?g = "\<lambda>n. f (Suc n)"
-        have "?g 0 = f 1"
-          by simp
-        moreover have "\<forall>n. ?g n \<rightarrow> ?g (Suc n)"
-          using hf
-          by simp
-        ultimately show ?thesis by auto
-      qed
-      ultimately show False by auto
-     qed
+      from f0 steps[rule_format, of 0] have "x \<rightarrow> f 1"
+        by simp
+      moreover have "\<exists>g. g 0 = f 1 \<and> (\<forall>n. g n \<rightarrow> g (Suc n))"
+        using steps by (intro exI[of _ "\<lambda>n. f (Suc n)"]) simp
+      ultimately show False
+        using less.hyps by blast
+    qed
   qed
-  then have h_all:
-      "\<forall>x. \<not> (\<exists>f. f 0 = x \<and> (\<forall>n. f n \<rightarrow> f (Suc n)))"
-  proof-
-  have H:
-      "(\<forall>x. (\<forall>y. x \<rightarrow> y \<longrightarrow>
-          (\<nexists>f. f 0 = y \<and> (\<forall>n. f n \<rightarrow> f (Suc n))))
-        \<longrightarrow>
-        (\<nexists>f. f 0 = x \<and> (\<forall>n. f n \<rightarrow> f (Suc n))))
-      \<longrightarrow>
-      (\<forall>x. (\<nexists>f. f 0 = x \<and> (\<forall>n. f n \<rightarrow> f (Suc n))))"
-    using assms unfolding my_wf_def by (rule allE)
-    with hP show ?thesis by blast
-   qed
-  thus "is_terminating"
-    unfolding is_terminating_def by auto
+  then show "is_terminating"
+    unfolding is_terminating_def by blast
 qed
 
 lemma terminating_is_wf:
@@ -315,63 +275,35 @@ lemma terminating_is_wf:
   shows my_wf
 proof (rule ccontr)
   assume "\<not> my_wf"
-  then obtain P where not_wf: "(\<forall>x. (\<forall>y. x \<rightarrow> y \<longrightarrow> P y) \<longrightarrow> P x)" "\<exists>x. \<not> P x"
+  then obtain P a where ind_hyp: "\<forall>x. (\<forall>y. x \<rightarrow> y \<longrightarrow> P y) \<longrightarrow> P x" and "\<not> P a"
     unfolding my_wf_def by blast
-  have bad_step:
-    "\<forall>x. \<not> P x \<longrightarrow> (\<exists>y. \<not> P y \<and> x \<rightarrow> y)"
-  proof(rule allI, rule impI)
-    fix x
-    assume "\<not> P x"
-    show "\<exists>y. \<not> P y \<and> x \<rightarrow> y"
-    proof (rule ccontr)
-      assume "\<not> (\<exists>y. \<not> P y \<and> x \<rightarrow> y)"
-      hence "\<forall>y. x \<rightarrow> y \<longrightarrow> P y"
-        by auto
-      hence "P x"
-        using not_wf by blast
-      thus False
-        using \<open>\<not> P x\<close>
-        by blast
-    qed
-  qed
-
-  have infinite_bad:
-    "\<exists>f. \<forall>n. \<not> P (f n) \<and> f n \<rightarrow> f (Suc n)"
+  have "\<exists>f. \<forall>n. \<not> P (f n) \<and> f n \<rightarrow> f (Suc n)"
   proof (rule dependent_nat_choice)
     show "\<exists>x. \<not> P x"
-      using not_wf by simp
+      using \<open>\<not> P a\<close> by blast
     fix x n
     assume "\<not> P x"
-    show "\<exists>y. \<not> P y \<and> x \<rightarrow> y"
-      using bad_step \<open>\<not> P x\<close> by blast
+    then show "\<exists>y. \<not> P y \<and> x \<rightarrow> y"
+      using ind_hyp by blast
   qed
-
-  then obtain f where
-     "\<forall>n. \<not> P (f n) \<and> f n \<rightarrow> f (Suc n)"
-    by blast
-  hence "\<exists>f. \<forall>n. f n \<rightarrow> f (Suc n)"
-    by blast
-  hence "\<not> is_terminating"
-    unfolding is_terminating_def by blast
-  thus False
-    using assms by blast
+  then show False
+    using assms unfolding is_terminating_def by blast
 qed
 
 theorem wf_terminating_equiv:
-  shows "my_wf = is_terminating"
+  "my_wf = is_terminating"
   using wf_is_terminating terminating_is_wf by auto
 
-subsection \<open>Reduction trees and König's lemma\<close>
+subsection \<open>Reduction trees and K\<o>nig's lemma\<close>
 
-inductive_set reduction_tree :: "'a \<Rightarrow> 'a set" (\<open>\<T>'(_')\<close>)
-for a :: 'a where
-  root[intro!]: "a \<in> \<T>(a)" |
-  child[intro!]: "\<lbrakk>b \<in> \<T>(a); b \<rightarrow> c\<rbrakk> \<Longrightarrow> c \<in> \<T>(a)"
-inductive_cases tree_elims:
-  "c \<in> \<T>(a)"
+inductive_set reduction_tree :: "'a \<Rightarrow> 'a set" (\<open>\<T>'(_')\<close>) for a :: 'a where
+  root [intro!]: "a \<in> \<T>(a)"
+| child [intro!]: "\<lbrakk>b \<in> \<T>(a); b \<rightarrow> c\<rbrakk> \<Longrightarrow> c \<in> \<T>(a)"
+
+inductive_cases tree_elims: "c \<in> \<T>(a)"
 
 lemma reduction_tree_iff:
-  shows "b \<in> \<T>(a) \<longleftrightarrow> a \<rightarrow>\<^sup>* b"
+  "b \<in> \<T>(a) \<longleftrightarrow> a \<rightarrow>\<^sup>* b"
 proof
   assume "b \<in> \<T>(a)"
   then show "a \<rightarrow>\<^sup>* b"
@@ -387,137 +319,123 @@ lemma reduction_tree_subset:
 proof
   fix x
   assume "x \<in> \<T>(a)"
-  hence "a \<rightarrow>\<^sup>* x"
+  then have "a \<rightarrow>\<^sup>* x"
     by (simp add: reduction_tree_iff)
-  thus "x \<in> insert a (\<Union>b\<in>{b. a \<rightarrow> b}. \<T>(b))"
-    by (cases rule: converse_rtranclE) (simp_all add: reduction_tree_iff, blast)
+  then show "x \<in> insert a (\<Union>b\<in>{b. a \<rightarrow> b}. \<T>(b))"
+    by (cases rule: converse_rtranclE) (auto simp: reduction_tree_iff)
 qed
 
 definition finitely_branching :: bool where
-  "finitely_branching \<equiv> \<forall> a. finite {b. a \<rightarrow> b}"
+  "finitely_branching \<equiv> \<forall>a. finite {b. a \<rightarrow> b}"
 
 lemma reduction_path:
-  assumes "\<forall>n. f n \<rightarrow> f (Suc n)"
-  shows "i < j \<Longrightarrow> (f i) \<rightarrow>\<^sup>+ (f j)"
+  assumes "\<forall>n. f n \<rightarrow> f (Suc n)" and "i < j"
+  shows "(f i) \<rightarrow>\<^sup>+ (f j)"
+  using \<open>i < j\<close>
 proof (induct j)
   case 0
-  thus ?case by simp
+  then show ?case by simp
 next
   case (Suc j)
-  thus ?case
-    using assms by (auto simp: less_Suc_eq intro: trancl_into_trancl)
+  then show ?case
+    using assms(1) by (auto simp: less_Suc_eq intro: trancl_into_trancl)
 qed
 
 lemma infinite_reduction_path:
-  assumes "\<forall>n. f n \<rightarrow> f (Suc n)"
-      and "acyclic \<^bold>\<rightarrow>"
-    shows "inj f"
-proof
+  assumes steps: "\<forall>n. f n \<rightarrow> f (Suc n)" and acyc: "acyclic \<^bold>\<rightarrow>"
+  shows "inj f"
+proof (rule injI)
   fix i j
   assume eq: "f i = f j"
   show "i = j"
-  proof (rule ccontr)
-    assume "i \<noteq> j"
-    hence "i < j \<or> j < i"
-      by auto
-    hence "(f i) \<rightarrow>\<^sup>+ (f j) \<or> (f j) \<rightarrow>\<^sup>+ (f i)"
-      using reduction_path[OF assms(1)] by blast
-    with eq have "(f i) \<rightarrow>\<^sup>+ (f i)"
-      by auto
-    thus False
-      using assms(2) unfolding acyclic_def by simp
-  qed
+  proof (rule linorder_cases[of i j])
+    assume "i < j"
+    then have "(f i) \<rightarrow>\<^sup>+ (f j)" by (rule reduction_path[OF steps])
+    with eq acyc show "i = j" unfolding acyclic_def by simp
+  next
+    assume "j < i"
+    then have "(f j) \<rightarrow>\<^sup>+ (f i)" by (rule reduction_path[OF steps])
+    with eq acyc show "i = j" unfolding acyclic_def by simp
+  qed assumption
 qed
 
 lemma Konigs_1:
-      assumes "acyclic \<^bold>\<rightarrow>"
-      and "\<forall>a. finite \<T>(a)"
-    shows is_terminating
-proof(rule ccontr)
+  assumes "acyclic \<^bold>\<rightarrow>" and "\<forall>a. finite \<T>(a)"
+  shows is_terminating
+proof (rule ccontr)
   assume "\<not> is_terminating"
-  then obtain f where not_terminate: "f n \<rightarrow> f (Suc n)" for n
-    unfolding is_terminating_def by auto
-  have all_n_in_tree: "f n \<in> \<T>(f 0)" for n
+  then obtain f where steps: "\<forall>n. f n \<rightarrow> f (Suc n)"
+    unfolding is_terminating_def by blast
+  have in_tree: "f n \<in> \<T>(f 0)" for n
   proof (induct n)
+    case 0
+    show ?case by (rule root)
+  next
     case (Suc n)
-    thus ?case using not_terminate[of n] by (rule child)
-  qed (rule root)
+    from Suc steps[rule_format, of n] show ?case by (rule child)
+  qed
   have "inj f"
-    using infinite_reduction_path not_terminate assms(1) by simp
+    by (rule infinite_reduction_path[OF steps assms(1)])
   moreover have "range f \<subseteq> \<T>(f 0)"
-    using all_n_in_tree by force
+    by (simp add: image_subset_iff in_tree)
   ultimately have "infinite \<T>(f 0)"
     using infinite_iff_countable_subset by auto
-  thus False using assms by simp
+  with assms(2) show False
+    by simp
 qed
 
 lemma Konigs_2:
-  assumes finitely_branching
-      and is_terminating
-    shows "\<forall>a. finite \<T>(a)"
-proof-
-  have is_wf: "my_wf"
-    using terminating_is_wf assms(2)
-    by simp
-  show "\<forall>a. finite \<T>(a)"
-  proof
-    fix a
-    show "finite \<T>(a)"
-    proof(induct rule: my_wf_induct_rule[OF is_wf])
-      case (1 x)
-      have "finite {y. x \<rightarrow> y}"
-        using assms(1)
-        unfolding finitely_branching_def by simp
-      moreover have "\<forall>y \<in> {y. x \<rightarrow> y}. finite \<T>(y)"
-        using 1 by simp
-      ultimately have"finite (\<Union>y\<in>{y. x \<rightarrow> y}. \<T>(y))"
-        by simp
-      hence "finite (insert x (\<Union>y\<in>{y. x \<rightarrow> y}. \<T>(y)))"
-        by simp
-      thus "finite \<T>(x)"
-        using reduction_tree_subset[of x] finite_subset by auto
-    qed
+  assumes finitely_branching and is_terminating
+  shows "\<forall>a. finite \<T>(a)"
+proof
+  fix a
+  from terminating_is_wf[OF assms(2)] show "finite \<T>(a)"
+  proof (induct a rule: my_wf_induct)
+    case (less x)
+    have "finite {y. x \<rightarrow> y}"
+      using assms(1) unfolding finitely_branching_def by simp
+    with less.hyps have "finite (insert x (\<Union>y\<in>{y. x \<rightarrow> y}. \<T>(y)))"
+      by simp
+    then show "finite \<T>(x)"
+      using reduction_tree_subset[of x] by (rule rev_finite_subset)
   qed
 qed
 
 lemma Konig:
-  assumes finitely_branching
-      and "acyclic \<^bold>\<rightarrow>"
-    shows "is_terminating = (\<forall>a. finite \<T>(a))"
-using assms Konigs_1 Konigs_2 by auto
-
-(*Fim da Aula 2*)
+  assumes finitely_branching and "acyclic \<^bold>\<rightarrow>"
+  shows "is_terminating = (\<forall>a. finite \<T>(a))"
+  using assms Konigs_1 Konigs_2 by auto
 
 subsection \<open>The confluence hierarchy\<close>
 
-definition strongly_confluent :: "bool" (\<open>SC\<close>) where
-  "SC \<equiv> \<forall>a b c. b \<leftarrow> a \<and> a \<rightarrow> c \<longrightarrow>(\<exists>d. b \<rightarrow>\<^sup>= d \<and> d \<^sup>*\<leftarrow> c)"
+definition strongly_confluent :: bool (\<open>SC\<close>) where
+  "SC \<equiv> \<forall>a b c. b \<leftarrow> a \<and> a \<rightarrow> c \<longrightarrow> (\<exists>d. b \<rightarrow>\<^sup>= d \<and> d \<^sup>*\<leftarrow> c)"
 
 lemma sc_equivalence [simp]:
-  shows "SC = (\<^bold>\<leftarrow> O \<^bold>\<rightarrow> \<subseteq> \<^bold>\<rightarrow>\<^sup>= O \<^sup>*\<^bold>\<leftarrow>)"
+  "SC = (\<^bold>\<leftarrow> O \<^bold>\<rightarrow> \<subseteq> \<^bold>\<rightarrow>\<^sup>= O \<^sup>*\<^bold>\<leftarrow>)"
   unfolding strongly_confluent_def relcomp_unfold by blast
 
-definition locally_confluent :: "bool" (\<open>LC\<close>) where
-  "LC \<equiv> \<forall>a b c. b \<leftarrow> a \<and> a \<rightarrow> c \<longrightarrow>(\<exists>d. b \<rightarrow>\<^sup>* d \<and> d \<^sup>*\<leftarrow> c)"
+definition locally_confluent :: bool (\<open>LC\<close>) where
+  "LC \<equiv> \<forall>a b c. b \<leftarrow> a \<and> a \<rightarrow> c \<longrightarrow> (\<exists>d. b \<rightarrow>\<^sup>* d \<and> d \<^sup>*\<leftarrow> c)"
 
 lemma lc_equivalence [simp]:
-  shows "LC = (\<^bold>\<leftarrow> O \<^bold>\<rightarrow> \<subseteq> \<^bold>\<rightarrow>\<^sup>* O \<^sup>*\<^bold>\<leftarrow>)"
+  "LC = (\<^bold>\<leftarrow> O \<^bold>\<rightarrow> \<subseteq> \<^bold>\<rightarrow>\<^sup>* O \<^sup>*\<^bold>\<leftarrow>)"
   unfolding locally_confluent_def relcomp_unfold by blast
 
-abbreviation weakly_church_rosser :: "bool" (\<open>WCR\<close>) where
+abbreviation weakly_church_rosser :: bool (\<open>WCR\<close>) where
   "WCR \<equiv> LC"
 
-definition unique_normal_forms_wrt :: "bool" (\<open>UNF\<^bold>\<rightarrow>\<close>) where
-  "UNF\<^bold>\<rightarrow> \<equiv> \<forall> a b c. b \<^sup>*\<leftarrow> a \<longrightarrow> a \<rightarrow>\<^sup>* c \<longrightarrow> b \<in> NF(\<^bold>\<rightarrow>) \<longrightarrow> c \<in> NF(\<^bold>\<rightarrow>) \<longrightarrow> b = c"
+definition unique_normal_forms_wrt :: bool (\<open>UNF\<^bold>\<rightarrow>\<close>) where
+  "UNF\<^bold>\<rightarrow> \<equiv> \<forall>a b c. b \<^sup>*\<leftarrow> a \<longrightarrow> a \<rightarrow>\<^sup>* c \<longrightarrow> b \<in> NF(\<^bold>\<rightarrow>) \<longrightarrow> c \<in> NF(\<^bold>\<rightarrow>) \<longrightarrow> b = c"
 
-definition has_unique_normal_forms :: "bool" (\<open>UNF\<close>) where
-  "UNF \<equiv> \<forall> a b. a \<leftrightarrow>\<^sup>* b \<longrightarrow> a \<in> NF(\<^bold>\<rightarrow>) \<longrightarrow> b \<in> NF(\<^bold>\<rightarrow>) \<longrightarrow> a = b"
+definition has_unique_normal_forms :: bool (\<open>UNF\<close>) where
+  "UNF \<equiv> \<forall>a b. a \<leftrightarrow>\<^sup>* b \<longrightarrow> a \<in> NF(\<^bold>\<rightarrow>) \<longrightarrow> b \<in> NF(\<^bold>\<rightarrow>) \<longrightarrow> a = b"
 
-definition has_normal_form_property :: "bool" (\<open>NFP\<close>) where
-  "NFP \<equiv> \<forall> a b. a \<leftrightarrow>\<^sup>* b \<longrightarrow> b \<in> NF(\<^bold>\<rightarrow>) \<longrightarrow> a \<rightarrow>\<^sup>* b"
+definition has_normal_form_property :: bool (\<open>NFP\<close>) where
+  "NFP \<equiv> \<forall>a b. a \<leftrightarrow>\<^sup>* b \<longrightarrow> b \<in> NF(\<^bold>\<rightarrow>) \<longrightarrow> a \<rightarrow>\<^sup>* b"
 
 proposition confluent_iff_CR:
-  shows "is_confluent \<longleftrightarrow> CR"
+  "is_confluent \<longleftrightarrow> CR"
 proof
   assume conf: is_confluent
   show CR
@@ -528,25 +446,25 @@ proof
     then show "x \<down> y"
     proof (induct rule: rtrancl_induct)
       case base
-      show ?case unfolding joinable_def by auto
+      show ?case by (auto simp: joinable_iff)
     next
       case (step y z)
-      from step(3) obtain d where xd: "x \<rightarrow>\<^sup>* d" and yd: "y \<rightarrow>\<^sup>* d"
-        unfolding joinable_def inv_rstar_iff by auto
-      from step(2) show ?case
+      from step.hyps(3) obtain d where xd: "x \<rightarrow>\<^sup>* d" and yd: "y \<rightarrow>\<^sup>* d"
+        by (auto simp: joinable_iff)
+      from step.hyps(2) show ?case
       proof
         assume "y \<rightarrow> z"
-        hence "y \<rightarrow>\<^sup>* z" by simp
-        then obtain e where "d \<rightarrow>\<^sup>* e" "z \<rightarrow>\<^sup>* e"
-          using conf yd unfolding is_confluent_def joinable_def inv_rstar_iff by blast
-        thus "x \<down> z"
-          using xd unfolding joinable_def inv_rstar_iff by (blast intro: rtrancl_trans)
+        then have "y \<rightarrow>\<^sup>* z" by simp
+        with conf yd obtain e where "d \<rightarrow>\<^sup>* e" and "z \<rightarrow>\<^sup>* e"
+          unfolding is_confluent_def joinable_iff inv_rstar_iff by blast
+        with xd show "x \<down> z"
+          by (meson joinable_iff rtrancl_trans)
       next
-        assume "(y, z) \<in> \<^bold>\<leftarrow>"
-        hence "z \<rightarrow>\<^sup>* d"
-          using yd by (blast intro: converse_rtrancl_into_rtrancl)
-        thus "x \<down> z"
-          using xd unfolding joinable_def inv_rstar_iff by blast
+        assume "y \<leftarrow> z"
+        with yd have "z \<rightarrow>\<^sup>* d"
+          by (simp add: converse_rtrancl_into_rtrancl)
+        with xd show "x \<down> z"
+          by (auto simp: joinable_iff)
       qed
     qed
   qed
@@ -554,15 +472,15 @@ next
   assume cr: CR
   show is_confluent
     unfolding is_confluent_def
-  proof (intro allI impI)
+  proof (intro allI impI, elim conjE)
     fix x y\<^sub>1 y\<^sub>2
-    assume "y\<^sub>1 \<^sup>*\<leftarrow> x \<and> x \<rightarrow>\<^sup>* y\<^sub>2"
-    hence "y\<^sub>1 \<leftrightarrow>\<^sup>* x" and "x \<leftrightarrow>\<^sup>* y\<^sub>2"
+    assume "y\<^sub>1 \<^sup>*\<leftarrow> x" and "x \<rightarrow>\<^sup>* y\<^sub>2"
+    then have "y\<^sub>1 \<leftrightarrow>\<^sup>* x" and "x \<leftrightarrow>\<^sup>* y\<^sub>2"
       using rtrancl_mono[of "\<^bold>\<leftarrow>" "\<^bold>\<leftrightarrow>"] rtrancl_mono[of "\<^bold>\<rightarrow>" "\<^bold>\<leftrightarrow>"] by blast+
-    hence "y\<^sub>1 \<leftrightarrow>\<^sup>* y\<^sub>2"
+    then have "y\<^sub>1 \<leftrightarrow>\<^sup>* y\<^sub>2"
       by (rule rtrancl_trans)
-    thus "y\<^sub>1 \<down> y\<^sub>2"
-      using cr unfolding is_church_rosser_def by blast
+    with cr show "y\<^sub>1 \<down> y\<^sub>2"
+      unfolding is_church_rosser_def by blast
   qed
 qed
 
@@ -585,7 +503,7 @@ lemma sc_imp_lc:
 lemma lc_imp_wcr:
   assumes LC
   shows WCR
-  using assms by simp
+  using assms .
 
 lemma confluent_imp_lc:
   assumes is_confluent
@@ -596,116 +514,74 @@ lemma confluent_imp_lc:
 lemma church_rosser_imp_nfp:
   assumes CR
   shows NFP
-proof (unfold has_normal_form_property_def, intro allI impI)
+  unfolding has_normal_form_property_def
+proof (intro allI impI)
   fix a b
-  assume "a \<leftrightarrow>\<^sup>* b" and "b \<in> NF(\<^bold>\<rightarrow>)"
-  have "a \<down> b"
-    using assms \<open>a \<leftrightarrow>\<^sup>* b\<close>
+  assume "a \<leftrightarrow>\<^sup>* b" and nf: "b \<in> NF(\<^bold>\<rightarrow>)"
+  from assms \<open>a \<leftrightarrow>\<^sup>* b\<close> have "a \<down> b"
     unfolding is_church_rosser_def by blast
   then obtain z where "a \<rightarrow>\<^sup>* z" and "b \<rightarrow>\<^sup>* z"
-    unfolding joinable_def inv_rstar_iff by auto
-  hence "z = b"
-    using nf_star_eq[of b z] \<open>b \<in> NF(\<^bold>\<rightarrow>)\<close> by simp
-  thus "a \<rightarrow>\<^sup>* b"
-    using \<open>a \<rightarrow>\<^sup>* z\<close> by simp
+    by (auto simp: joinable_iff)
+  with nf_star_eq[OF nf \<open>b \<rightarrow>\<^sup>* z\<close>] show "a \<rightarrow>\<^sup>* b"
+    by simp
 qed
 
 lemma nfp_imp_unf:
   assumes NFP
   shows UNF
-proof (unfold has_unique_normal_forms_def, intro allI impI)
+  unfolding has_unique_normal_forms_def
+proof (intro allI impI)
   fix a b
-  assume "a \<leftrightarrow>\<^sup>* b" and "a \<in> NF(\<^bold>\<rightarrow>)" and "b \<in> NF(\<^bold>\<rightarrow>)"
-  have "a \<rightarrow>\<^sup>* b"
-    using assms \<open>a \<leftrightarrow>\<^sup>* b\<close> \<open>b \<in> NF(\<^bold>\<rightarrow>)\<close>
+  assume "a \<leftrightarrow>\<^sup>* b" and nfa: "a \<in> NF(\<^bold>\<rightarrow>)" and "b \<in> NF(\<^bold>\<rightarrow>)"
+  with assms have "a \<rightarrow>\<^sup>* b"
     unfolding has_normal_form_property_def by blast
-  thus "a = b"
-    using nf_star_eq[of a b] \<open>a \<in> NF(\<^bold>\<rightarrow>)\<close> by simp
+  from nf_star_eq[OF nfa this] show "a = b" .
 qed
 
 lemma church_rosser_imp_unf:
   assumes CR
   shows UNF
-  using church_rosser_imp_nfp[OF assms] nfp_imp_unf by simp
+  using church_rosser_imp_nfp[OF assms] nfp_imp_unf by blast
 
 lemma newman_lemma:
-  assumes is_terminating
-      and LC
-    shows CR
+  assumes is_terminating and LC
+  shows CR
 proof -
   have wf: "my_wf"
-    using terminating_is_wf assms(1) by simp
-  have conf: "is_confluent"
-    unfolding is_confluent_def
-  proof (intro allI)
-    fix x y\<^sub>1 y\<^sub>2
-    show "y\<^sub>1 \<^sup>*\<leftarrow> x \<and> x \<rightarrow>\<^sup>* y\<^sub>2 \<longrightarrow> y\<^sub>1 \<down> y\<^sub>2"
-    proof (induct x arbitrary: y\<^sub>1 y\<^sub>2 rule: my_wf_induct_rule[OF wf])
-      case (1 x)
-      show ?case
-      proof (intro impI)
-        assume "y\<^sub>1 \<^sup>*\<leftarrow> x \<and> x \<rightarrow>\<^sup>* y\<^sub>2"
-        hence hy1: "y\<^sub>1 \<^sup>*\<leftarrow> x" and hy2: "x \<rightarrow>\<^sup>* y\<^sub>2" by auto
-        hence hy1': "x \<rightarrow>\<^sup>* y\<^sub>1" using inv_rstar_iff by simp
-        show "y\<^sub>1 \<down> y\<^sub>2"
-        proof (cases "x = y\<^sub>1")
-          case True
-          hence "y\<^sub>1 \<rightarrow>\<^sup>* y\<^sub>2" using hy2 by simp
-          moreover have "y\<^sub>2 \<^sup>*\<leftarrow> y\<^sub>2"
-            by simp
-          ultimately show "y\<^sub>1 \<down> y\<^sub>2" unfolding joinable_def by auto
-        next
-          case False
-          show ?thesis
-          proof (cases "x = y\<^sub>2")
-            case True
-            have "y\<^sub>1 \<rightarrow>\<^sup>* y\<^sub>1"
-              by simp
-            thus "y\<^sub>1 \<down> y\<^sub>2"
-              unfolding joinable_def using hy1 True by auto
-          next
-            case False
-            from hy1' \<open>x \<noteq> y\<^sub>1\<close> obtain a1 where step1: "x \<rightarrow> a1" and hstar1: "a1 \<rightarrow>\<^sup>* y\<^sub>1"
-              using rstar_neq_imp_step by blast
-            from hy2 \<open>x \<noteq> y\<^sub>2\<close> obtain a2 where step2: "x \<rightarrow> a2" and hstar2: "a2 \<rightarrow>\<^sup>* y\<^sub>2"
-              using rstar_neq_imp_step by blast
-            have ha1: "a1 \<leftarrow> x"
-              using step1 by simp
-            obtain d where "a1 \<rightarrow>\<^sup>* d" and hd: "d \<^sup>*\<leftarrow> a2"
-              using assms(2)[unfolded locally_confluent_def] ha1 step2 by blast
-            have hstard: "a2 \<rightarrow>\<^sup>* d"
-              using hd inv_rstar_iff by simp
-            have hIH1: "y\<^sub>1 \<^sup>*\<leftarrow> a1 \<and> a1 \<rightarrow>\<^sup>* d \<longrightarrow> y\<^sub>1 \<down> d"
-              using "1"[of a1 y\<^sub>1 d] step1 by simp
-            have "y\<^sub>1 \<^sup>*\<leftarrow> a1"
-              using hstar1 inv_rstar_iff by simp
-            hence "y\<^sub>1 \<down> d"
-              using hIH1 \<open>a1 \<rightarrow>\<^sup>* d\<close> by simp
-            then obtain e where he1: "y\<^sub>1 \<rightarrow>\<^sup>* e" and he2: "e \<^sup>*\<leftarrow> d"
-              unfolding joinable_def by auto
-            have "d \<rightarrow>\<^sup>* e"
-              using he2 inv_rstar_iff by simp
-            have "a2 \<rightarrow>\<^sup>* e"
-              using rstar_trans[OF hstard \<open>d \<rightarrow>\<^sup>* e\<close>] .
-            have hIH2: "e \<^sup>*\<leftarrow> a2 \<and> a2 \<rightarrow>\<^sup>* y\<^sub>2 \<longrightarrow> e \<down> y\<^sub>2"
-              using "1"[of a2 e y\<^sub>2] step2 by simp
-            have "e \<^sup>*\<leftarrow> a2"
-              using \<open>a2 \<rightarrow>\<^sup>* e\<close> inv_rstar_iff by simp
-            hence "e \<down> y\<^sub>2"
-              using hIH2 hstar2 by simp
-            then obtain f where hf1: "e \<rightarrow>\<^sup>* f" and hf2: "f \<^sup>*\<leftarrow> y\<^sub>2"
-              unfolding joinable_def by auto
-            have "y\<^sub>1 \<rightarrow>\<^sup>* f"
-              using rstar_trans[OF he1 hf1] .
-            thus "y\<^sub>1 \<down> y\<^sub>2"
-              unfolding joinable_def using hf2 by auto
-          qed
-        qed
-      qed
+    using terminating_is_wf[OF assms(1)] .
+  have "y\<^sub>1 \<down> y\<^sub>2" if "x \<rightarrow>\<^sup>* y\<^sub>1" and "x \<rightarrow>\<^sup>* y\<^sub>2" for x y\<^sub>1 y\<^sub>2
+    using wf that
+  proof (induct x arbitrary: y\<^sub>1 y\<^sub>2 rule: my_wf_induct)
+    case (less x)
+    show ?case
+    proof (cases "x = y\<^sub>1 \<or> x = y\<^sub>2")
+      case True
+      with less.prems show "y\<^sub>1 \<down> y\<^sub>2"
+        by (auto simp: joinable_iff)
+    next
+      case False
+      from less.prems(1) False obtain a\<^sub>1 where xa\<^sub>1: "x \<rightarrow> a\<^sub>1" and a\<^sub>1y\<^sub>1: "a\<^sub>1 \<rightarrow>\<^sup>* y\<^sub>1"
+        using rstar_neq_imp_step by blast
+      from less.prems(2) False obtain a\<^sub>2 where xa\<^sub>2: "x \<rightarrow> a\<^sub>2" and a\<^sub>2y\<^sub>2: "a\<^sub>2 \<rightarrow>\<^sup>* y\<^sub>2"
+        using rstar_neq_imp_step by blast
+      obtain d where a\<^sub>1d: "a\<^sub>1 \<rightarrow>\<^sup>* d" and a\<^sub>2d: "a\<^sub>2 \<rightarrow>\<^sup>* d"
+        using \<open>LC\<close> xa\<^sub>1 xa\<^sub>2 unfolding locally_confluent_def inv_rstar_iff by blast
+      obtain e where y\<^sub>1e: "y\<^sub>1 \<rightarrow>\<^sup>* e" and de: "d \<rightarrow>\<^sup>* e"
+        using less.hyps[OF xa\<^sub>1 a\<^sub>1y\<^sub>1 a\<^sub>1d] by (auto simp: joinable_iff)
+      have a\<^sub>2e: "a\<^sub>2 \<rightarrow>\<^sup>* e"
+        using a\<^sub>2d de by (rule rtrancl_trans)
+      obtain f where ef: "e \<rightarrow>\<^sup>* f" and y\<^sub>2f: "y\<^sub>2 \<rightarrow>\<^sup>* f"
+        using less.hyps[OF xa\<^sub>2 a\<^sub>2e a\<^sub>2y\<^sub>2] by (auto simp: joinable_iff)
+      have "y\<^sub>1 \<rightarrow>\<^sup>* f"
+        using y\<^sub>1e ef by (rule rtrancl_trans)
+      with y\<^sub>2f show "y\<^sub>1 \<down> y\<^sub>2"
+        by (auto simp: joinable_iff)
     qed
   qed
-  thus CR
-    using confluent_iff_CR by simp
+  then have "is_confluent"
+    unfolding is_confluent_def inv_rstar_iff by blast
+  then show CR
+    using confluent_iff_CR by blast
 qed
 
 proposition hierarchy_of_confluence:

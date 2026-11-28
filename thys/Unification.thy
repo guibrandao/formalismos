@@ -157,73 +157,77 @@ proof -
 qed
 
 lemma mgu_exists_list:
-  "unifiers (set E) \<noteq> {} \<Longrightarrow> \<exists>\<theta>. is_mgu \<theta> (set E)"
-proof (induct E rule: wf_induct[OF wf_measures[of "[\<lambda>E. card (eqs_vars E), eqs_size]"]])
-  case (1 E)
-  note IH = 1(1)[rule_format] and unif = 1(2)
-  show ?case
-  proof (cases E)
-    case Nil
-    then show ?thesis by (intro exI[of _ Var]) (auto simp: is_mgu_def unifiers_def)
-  next
-    case (Cons e E')
-    obtain s t where e: "e = (s, t)" by (cases e)
-    from unif obtain \<sigma> where \<sigma>: "\<sigma> \<in> unifiers (set E)" by blast
-    then have \<sigma>st: "\<sigma> \<cdot> s = \<sigma> \<cdot> t" and \<sigma>E': "\<sigma> \<in> unifiers (set E')"
-      by (auto simp: Cons e unifiers_insert)
-    consider (eq) "s = t"
-      | (var) x u where "s = Var x \<and> u = t \<or> t = Var x \<and> u = s" and "u \<noteq> Var x"
-      | (func) f ss g ts where "s = Fun f ss" and "t = Fun g ts"
-      by (cases s; cases t) auto
-    then show ?thesis
-    proof cases
-      case eq
-      have "(E', E) \<in> measures [\<lambda>E. card (eqs_vars E), eqs_size]"
-        by (rule measures_lesseq) (auto simp: Cons e intro: card_mono measures_less)
-      then obtain \<theta> where "is_mgu \<theta> (set E')" using IH \<sigma>E' by blast
-      moreover have "unifiers (set E) = unifiers (set E')"
-        using eq by (auto simp: Cons e unifiers_insert)
-      ultimately show ?thesis using is_mgu_cong by blast
+  assumes "unifiers (set E) \<noteq> {}"
+  shows "\<exists>\<theta>. is_mgu \<theta> (set E)"
+proof -
+  let ?rel = "measures [\<lambda>E. card (eqs_vars E), eqs_size]"
+  from wf_measures[of "[\<lambda>E. card (eqs_vars E), eqs_size]"] assms show ?thesis
+  proof (induct E rule: wf_induct_rule)
+    case (less E)
+    show ?case
+    proof (cases E)
+      case Nil
+      then show ?thesis by (intro exI[of _ Var]) (auto simp: is_mgu_def unifiers_def)
     next
-      case var
-      have swap: "unifiers (set E) = unifiers (insert (Var x, u) (set E'))"
-        using var(1) by (auto simp: Cons e unifiers_insert_swap)
-      have "\<sigma> x = \<sigma> \<cdot> u"
-        using \<sigma> var(1) by (auto simp: swap unifiers_insert)
-      then have x: "x \<notin> vars u" using occurs_check[OF _ var(2)] by metis
-      let ?E'' = "subst_eqs (Var(x := u)) E'"
-      have "eqs_vars ?E'' \<subseteq> eqs_vars E - {x}"
-        using eqs_vars_subst_eqs[OF x, of E'] var(1) by (auto simp: Cons e)
-      moreover have "x \<in> eqs_vars E" using var(1) by (auto simp: Cons e)
-      ultimately have "eqs_vars ?E'' \<subset> eqs_vars E" by blast
-      then have "(?E'', E) \<in> measures [\<lambda>E. card (eqs_vars E), eqs_size]"
-        by (intro measures_less psubset_card_mono) auto
-      moreover have "unifiers (set ?E'') \<noteq> {}"
-      proof -
-        have "\<sigma> \<circ>\<^sub>s Var(x := u) = \<sigma>"
-          using \<open>\<sigma> x = \<sigma> \<cdot> u\<close> by (intro unifier_eliminate) simp
-        then show ?thesis using \<sigma>E' by (metis empty_iff unifiers_subst_eqs)
+      case (Cons e E')
+      obtain s t where e: "e = (s, t)" by (cases e)
+      from less.prems obtain \<sigma> where \<sigma>: "\<sigma> \<in> unifiers (set E)" by blast
+      then have \<sigma>st: "\<sigma> \<cdot> s = \<sigma> \<cdot> t" and \<sigma>E': "\<sigma> \<in> unifiers (set E')"
+        by (auto simp: Cons e unifiers_insert)
+      consider (eq) "s = t"
+        | (var) x u where "s = Var x \<and> u = t \<or> t = Var x \<and> u = s" and "u \<noteq> Var x"
+        | (func) f ss g ts where "s = Fun f ss" and "t = Fun g ts"
+        by (cases s; cases t) auto
+      then show ?thesis
+      proof cases
+        case eq \<comment> \<open>Delete\<close>
+        have "(E', E) \<in> ?rel"
+          by (rule measures_lesseq) (auto simp: Cons e intro: card_mono measures_less)
+        then obtain \<theta> where "is_mgu \<theta> (set E')" using less.hyps \<sigma>E' by blast
+        moreover have "unifiers (set E) = unifiers (set E')"
+          using eq by (auto simp: Cons e unifiers_insert)
+        ultimately show ?thesis using is_mgu_cong by blast
+      next
+        case var \<comment> \<open>Orient + Eliminate\<close>
+        have swap: "unifiers (set E) = unifiers (insert (Var x, u) (set E'))"
+          using var(1) by (auto simp: Cons e unifiers_insert_swap)
+        have "\<sigma> x = \<sigma> \<cdot> u"
+          using \<sigma> var(1) by (auto simp: swap unifiers_insert)
+        then have x: "x \<notin> vars u" using occurs_check[OF _ var(2)] by metis
+        let ?E'' = "subst_eqs (Var(x := u)) E'"
+        have "eqs_vars ?E'' \<subseteq> eqs_vars E - {x}"
+          using eqs_vars_subst_eqs[OF x, of E'] var(1) by (auto simp: Cons e)
+        moreover have "x \<in> eqs_vars E" using var(1) by (auto simp: Cons e)
+        ultimately have "eqs_vars ?E'' \<subset> eqs_vars E" by blast
+        then have "(?E'', E) \<in> ?rel"
+          by (intro measures_less psubset_card_mono) auto
+        moreover have "unifiers (set ?E'') \<noteq> {}"
+        proof -
+          have "\<sigma> \<circ>\<^sub>s Var(x := u) = \<sigma>"
+            using \<open>\<sigma> x = \<sigma> \<cdot> u\<close> by (intro unifier_eliminate) simp
+          then show ?thesis using \<sigma>E' by (metis empty_iff unifiers_subst_eqs)
+        qed
+        ultimately obtain \<theta> where "is_mgu \<theta> (set ?E'')" using less.hyps by blast
+        then have "is_mgu (\<theta> \<circ>\<^sub>s Var(x := u)) (insert (Var x, u) (set E'))"
+          by (rule is_mgu_eliminate[OF x])
+        then show ?thesis using is_mgu_cong[OF swap] by blast
+      next
+        case func \<comment> \<open>Decompose\<close>
+        from \<sigma>st func have fg: "f = g" and len: "length ss = length ts"
+          by (auto dest: map_eq_imp_length_eq)
+        let ?E'' = "zip ss ts @ E'"
+        have "eqs_vars ?E'' = eqs_vars E"
+          using len func by (auto simp: Cons e eqs_vars_zip)
+        moreover have "eqs_size ?E'' < eqs_size E"
+          using len func by (auto simp: Cons e eqs_size_zip size_list_conv_sum_list)
+        ultimately have "(?E'', E) \<in> ?rel"
+          by (intro measures_lesseq measures_less) auto
+        moreover have unifs: "unifiers (set ?E'') = unifiers (set E)"
+          using len func fg by (auto simp: Cons e unifiers_Un unifiers_zip unifiers_insert)
+        moreover have "unifiers (set ?E'') \<noteq> {}" using unifs less.prems by simp
+        ultimately obtain \<theta> where "is_mgu \<theta> (set ?E'')" using less.hyps by blast
+        then show ?thesis using is_mgu_cong[OF unifs] by blast
       qed
-      ultimately obtain \<theta> where "is_mgu \<theta> (set ?E'')" using IH by blast
-      then have "is_mgu (\<theta> \<circ>\<^sub>s Var(x := u)) (insert (Var x, u) (set E'))"
-        by (rule is_mgu_eliminate[OF x])
-      then show ?thesis using is_mgu_cong[OF swap] by blast
-    next
-      case func
-      from \<sigma>st func have fg: "f = g" and len: "length ss = length ts"
-        by (auto dest: map_eq_imp_length_eq)
-      let ?E'' = "zip ss ts @ E'"
-      have "eqs_vars ?E'' = eqs_vars E"
-        using len func by (auto simp: Cons e eqs_vars_zip)
-      moreover have "eqs_size ?E'' < eqs_size E"
-        using len func by (auto simp: Cons e eqs_size_zip size_list_conv_sum_list)
-      ultimately have "(?E'', E) \<in> measures [\<lambda>E. card (eqs_vars E), eqs_size]"
-        by (intro measures_lesseq measures_less) auto
-      moreover have unifs: "unifiers (set ?E'') = unifiers (set E)"
-        using len func fg by (auto simp: Cons e unifiers_Un unifiers_zip unifiers_insert)
-      moreover have "unifiers (set ?E'') \<noteq> {}" using unifs unif by simp
-      ultimately obtain \<theta> where "is_mgu \<theta> (set ?E'')" using IH by blast
-      then show ?thesis using is_mgu_cong[OF unifs] by blast
     qed
   qed
 qed

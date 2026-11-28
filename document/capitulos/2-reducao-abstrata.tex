@@ -2,15 +2,15 @@
 \section{Sistemas de redução abstratos (Cap. 2)}
 %=======================================================================
 
-	Antes de falar de termos, estudamos a reescrita em abstrato: um conjunto qualquer munido de uma relação binária. Confluência, terminação e suas variantes já fazem sentido nesse nível, e os resultados obtidos aqui serão aplicados à relação de reescrita nos capítulos seguintes. O capítulo combina o Capítulo 2 de~\cite{BN98} e o Capítulo 2 de~\cite{Ohl02}; a redução módulo uma equivalência (\cref{com:mod}) segue a Seção 2.5 de~\cite{Ohl02}.
+	Antes de falar de termos, estudamos a reescrita em abstrato: um conjunto qualquer munido de uma relação binária. Confluência, terminação e suas variantes já fazem sentido nesse nível, e os resultados obtidos aqui serão aplicados à relação de reescrita nos capítulos seguintes. O capítulo combina o Capítulo 2 de~\cite{BN98} e o Capítulo 2 de~\cite{Ohl02}; a redução módulo uma equivalência (\Cref{com:mod}) segue a Seção 2.5 de~\cite{Ohl02}.
 
 %-----------------------------------------------------------------------
-\subsection{Relações binárias (\texttt{Relations})}
+\subsection{Relações binárias}
 %-----------------------------------------------------------------------
 
 	Começamos pelas noções elementares sobre relações binárias. A teoria \texttt{Relations} as desenvolve a partir de definições próprias e não é usada pelas demais, que trabalham diretamente com as relações da biblioteca de Isabelle/HOL.
 
-	\begin{definition}[\isa{composition}, \isa{closure}, \isa{rel_equiv_cl}]
+	\begin{definition}
 		Uma relação em \(A\) é um subconjunto \(r \subseteq A \times A\). A {\em composição} é \(r \circ s := \{(x, z) \mid \exists y.\ (x, y) \in r \text{ e } (y, z) \in s\}\), e as potências são \(r^0 := \mathrm{Id}\) e \(r^{n+1} := r \circ r^n\). Para uma propriedade \(P\) de relações, o {\em fecho} de \(r\) com respeito a \(P\) é
 			\[\mathrm{closure}(r, P) := \bigcap \{s \mid r \subseteq s \text{ e } P(s)\}.\]
 		Definimos explicitamente
@@ -19,7 +19,7 @@
 
 	As definições explícitas coincidem com os fechos correspondentes:
 
-	\begin{proposition}[\isa{composition_assoc}, \isa{refl_cl_is_reflexive_closure}, \isa{trans_cl_is_transitive_closure}, \isa{symm_cl_is_symmetric_closure}, \isa{rstar_iff_exists_n}, \isa{rel_irtc_is_rtc_irel}, \isa{rel_equiv_reflexive}, \isa{rel_equiv_symmetric}, \isa{rel_equiv_transitive}]
+	\begin{proposition}
 		A composição é associativa; \(r^=\), \(r^+\) e \(r^s\) são, respectivamente, os fechos reflexivo, transitivo e simétrico de \(r\); \((a, b) \in r^*\) sse \((a, b) \in r^n\) para algum \(n\); e \((r^*)^{-1} = (r^{-1})^*\). Além disso, \(r^\sim\) é uma relação de equivalência.
 	\end{proposition}
 	\begin{proof}
@@ -30,26 +30,26 @@
 \subsection{Sistemas de redução abstratos}
 %-----------------------------------------------------------------------
 
-	\begin{definition}[2.1.1; \isa{ARS}]
-		Um {\em sistema de redução abstrato} é um par \((A, \rightarrow)\) em que \(\rightarrow \subseteq A \times A\). Escrevemos \(\rightarrow^n\), \(\rightarrow^=\), \(\rightarrow^+\), \(\rightarrow^*\), \(\leftarrow := \rightarrow^{-1}\) e \(\leftrightarrow := \rightarrow \cup \leftarrow\) para as potências, os fechos e a inversa.
+	\begin{definition}[2.1.1]
+		Um {\em sistema de redução abstrato} é um par \((A, {\rightarrow})\) em que \({\rightarrow} \subseteq A \times A\). Escrevemos \(\rightarrow^n\), \(\rightarrow^=\), \(\rightarrow^+\), \(\rightarrow^*\), \({\leftarrow} := {\rightarrow^{-1}}\) e \({\leftrightarrow} := {\rightarrow} \cup {\leftarrow}\) para as potências, os fechos e a inversa.
 	\end{definition}
 
 	\begin{remark}
-		Na formalização, \(A\) é um tipo, e um sistema de redução abstrato é simplesmente uma relação fixada no locale \isa{ARS}; fechos, inversa, composição e potências são os da biblioteca de HOL. Um sistema de reescrita de termos é visto como um sistema de redução abstrato por meio de sua relação de reescrita.
+		Na formalização, \(A\) é um tipo, e um sistema de redução abstrato é simplesmente uma relação fixada no locale \texttt{ARS}; fechos, inversa, composição e potências são os da biblioteca de HOL. Um sistema de reescrita de termos é visto como um sistema de redução abstrato por meio de sua relação de reescrita.
 	\end{remark}
 
 	Os elementos dos quais não se pode mais reduzir desempenham papel central.
 
-	\begin{definition}[\isa{normal_forms_wrt}, \isa{normal_form}, \isa{joinable}, \isa{only_normal_form_of}]
-		Um elemento \(x\) é {\em redutível} se existe \(y\) com \(x \rightarrow y\), e está em {\em forma normal} caso contrário; \(\NF(\rightarrow)\) denota o conjunto das formas normais. As formas normais de \(x\) são \(\nf{x} := \{y \mid x \rightarrow^* y \text{ e } y \in \NF(\rightarrow)\}\); se \(\nf{x}\) tem um único elemento, ele é denotado por \(x{\downarrow}\). Dizemos que \(x\) e \(y\) são {\em confluíveis}, \(x \downarrow y\), se existe \(z\) com \(x \rightarrow^* z \mathrel{{}^*{\leftarrow}} y\).
+	\begin{definition}
+		Um elemento \(x\) é {\em redutível} se existe \(y\) com \(x \rightarrow y\), e está em {\em forma normal} caso contrário; \(\NF(\rightarrow)\) denota o conjunto das formas normais. As formas normais de \(x\) são \(\nf{x} := \{y \mid x \rightarrow^* y \text{ e } y \in \NF(\rightarrow)\}\); se \(\nf{x}\) tem um único elemento, ele é denotado por \(x{\downarrow}\). Dizemos que \(x\) e \(y\) são {\em juntáveis} (ou {\em confluíveis}), \(x \downarrow y\), se existe \(z\) com \(x \rightarrow^* z \mathrel{{}^*{\leftarrow}} y\).
 	\end{definition}
 
-	\begin{lemma}[\isa{nf_star_eq}]
+	\begin{lemma}
 		\label{ars:nf-star}
 		Se \(x \in \NF(\rightarrow)\) e \(x \rightarrow^* y\), então \(x = y\).
 	\end{lemma}
 
-	\begin{definition}[\isa{is_church_rosser}, \isa{is_confluent}, \isa{is_terminating}, \isa{is_normalizing}, \isa{is_convergent}]
+	\begin{definition}
 		A relação \(\rightarrow\) é
 		\begin{itemize}
 			\item {\em Church--Rosser} (CR) se \(x \leftrightarrow^* y\) implica \(x \downarrow y\);
@@ -70,7 +70,7 @@
 		Se \(\rightarrow\) é Church--Rosser e \(y_1 \mathrel{{}^*{\leftarrow}} x \rightarrow^* y_2\), então \(y_1 \leftrightarrow^* y_2\), logo \(y_1 \downarrow y_2\). Reciprocamente, suponha \(\rightarrow\) confluente e mostremos que \(x \leftrightarrow^* y\) implica \(x \downarrow y\), por indução no comprimento da conversão. O caso \(x = y\) é trivial. Se \(x \leftrightarrow^* y \leftrightarrow z\), por hipótese de indução existe \(d\) com \(x \rightarrow^* d \mathrel{{}^*{\leftarrow}} y\). Se \(z \rightarrow y\), então \(z \rightarrow^* d\) e acabou. Se \(y \rightarrow z\), temos a bifurcação \(d \mathrel{{}^*{\leftarrow}} y \rightarrow z\), e a confluência dá \(e\) com \(d \rightarrow^* e \mathrel{{}^*{\leftarrow}} z\); logo \(x \rightarrow^* e \mathrel{{}^*{\leftarrow}} z\).
 	\end{proof}
 
-	\begin{lemma}[\isa{nf_empty_then_infinite_reduction}, \isa{terminating_is_normalizing}]
+	\begin{lemma}
 		Se \(\nf{x} = \emptyset\), existe uma sequência infinita \(x = a_0 \rightarrow a_1 \rightarrow \cdots\). Em particular, toda relação terminante é normalizante.
 	\end{lemma}
 	\begin{proof}
@@ -83,7 +83,7 @@
 
 	A terminação é exatamente o que permite provar propriedades por indução ao longo de \(\rightarrow\).
 
-	\begin{definition}[\isa{my_wf}, \isa{my_wf_eq}]
+	\begin{definition}
 		Dizemos que \(\rightarrow\) {\em admite indução bem fundada} se, para toda propriedade \(P\),
 			\[\bigl(\forall x.\ (\forall y.\ x \rightarrow y \Rightarrow P(y)) \Rightarrow P(x)\bigr) \Rightarrow \forall x.\ P(x).\]
 		Na biblioteca de HOL, isso é a boa fundação de \(\leftarrow\).
@@ -99,7 +99,7 @@
 
 	Para o Lema de König, precisamos da árvore de redução de um elemento.
 
-	\begin{definition}[\isa{reduction_tree}, \isa{reduction_tree_iff}, \isa{finitely_branching}]
+	\begin{definition}
 		A {\em árvore de redução} de \(a\) é o conjunto \(\redtree{a}\) definido indutivamente por \(a \in \redtree{a}\) e, se \(b \in \redtree{a}\) e \(b \rightarrow c\), então \(c \in \redtree{a}\); assim, \(b \in \redtree{a}\) sse \(a \rightarrow^* b\). A relação \(\rightarrow\) é {\em finitamente ramificada} se \(\{b \mid a \rightarrow b\}\) é finito para todo \(a\).
 	\end{definition}
 
@@ -123,10 +123,10 @@
 	\begin{definition}
 		A relação \(\rightarrow\) é
 		\begin{itemize}
-			\item {\em fortemente confluente} (SC; \isa{strongly_confluent}) se \(b \leftarrow a \rightarrow c\) implica \(b \rightarrow^= d \mathrel{{}^*{\leftarrow}} c\) para algum \(d\);
-			\item {\em localmente confluente} (LC, ou WCR; \isa{locally_confluent}) se \(b \leftarrow a \rightarrow c\) implica \(b \downarrow c\);
-			\item tem a {\em propriedade da forma normal} (NFP; \isa{has_normal_form_property}) se \(a \leftrightarrow^* b\) e \(b \in \NF(\rightarrow)\) implicam \(a \rightarrow^* b\);
-			\item tem {\em formas normais únicas} (UNF; \isa{has_unique_normal_forms}) se \(a \leftrightarrow^* b\) e \(a, b \in \NF(\rightarrow)\) implicam \(a = b\).
+			\item {\em fortemente confluente} (SC) se \(b \leftarrow a \rightarrow c\) implica \(b \rightarrow^= d \mathrel{{}^*{\leftarrow}} c\) para algum \(d\);
+			\item {\em localmente confluente} (LC, ou WCR) se \(b \leftarrow a \rightarrow c\) implica \(b \downarrow c\);
+			\item tem a {\em propriedade da forma normal} (NFP) se \(a \leftrightarrow^* b\) e \(b \in \NF(\rightarrow)\) implicam \(a \rightarrow^* b\);
+			\item tem {\em formas normais únicas} (UNF) se \(a \leftrightarrow^* b\) e \(a, b \in \NF(\rightarrow)\) implicam \(a = b\).
 		\end{itemize}
 	\end{definition}
 
@@ -152,33 +152,34 @@
 \subsection{Ordens}
 %-----------------------------------------------------------------------
 
-	O método usual para provar terminação é encontrar uma ordem bem fundada que decresce a cada passo. Uma ordem é apenas uma relação binária com propriedades adicionais; escrevemos \(a \succ_r b\) (\isa{succ}) para \((a, b) \in r\).
+	O método usual para provar terminação é encontrar uma ordem bem fundada que decresce a cada passo. Uma ordem é apenas uma relação binária com propriedades adicionais; escrevemos \(a \succ_r b\) para \((a, b) \in r\).
 
 	\begin{definition}[2.3.1, 2.3.2]
-		Uma relação \(\succ\) é uma {\em ordem parcial} (estrita; \isa{partial_ordering}) se é irreflexiva e transitiva, e uma {\em ordem total} (\isa{total_ordering}) se, além disso, \(a \succ b\) ou \(b \succ a\) para todos \(a \neq b\). Uma relação \(\succeq\) é uma {\em quase-ordem} (\isa{quasi_ordering}) se é reflexiva e transitiva, e uma {\em ordem parcial reflexiva} (\isa{reflexive_partial_ordering}) se é uma quase-ordem antissimétrica.
+		Uma relação \(\succ\) é uma {\em ordem parcial} (estrita) se é irreflexiva e transitiva, e uma {\em ordem total} se, além disso, \(a \succ b\) ou \(b \succ a\) para todos \(a \neq b\). Uma relação \(\succeq\) é uma {\em quase-ordem} se é reflexiva e transitiva, e uma {\em ordem parcial reflexiva} se é uma quase-ordem antissimétrica.
 	\end{definition}
 
 	As versões estrita e reflexiva determinam-se mutuamente:
 
 	\begin{lemma}[2.3.4]
+		\leavevmode
 		\begin{enumerate}
-			\item (\isa{refl_cl_of_partial_ordering_is_reflexive_partial_ordering}) Se \(\succ\) é uma ordem parcial, então seu fecho reflexivo \(\succ^=\) é uma ordem parcial reflexiva.
-			\item (\isa{strict_part_of_reflexive_partial_ordering_is_partial_ordering}) Se \(\succeq\) é uma ordem parcial reflexiva, então \(\succeq \setminus \mathrm{Id}\) é uma ordem parcial.
-			\item (\isa{strict_part_of_quasi_ordering_is_partial_ordering}) Se \(\succeq\) é uma quase-ordem, sua parte estrita \(\succeq \setminus \preceq\) é uma ordem parcial.
+			\item Se \(\succ\) é uma ordem parcial, então seu fecho reflexivo \(\succ^=\) é uma ordem parcial reflexiva.
+			\item Se \(\succeq\) é uma ordem parcial reflexiva, então \({\succeq} \setminus \mathrm{Id}\) é uma ordem parcial.
+			\item Se \(\succeq\) é uma quase-ordem, sua parte estrita \({\succeq} \setminus {\preceq}\) é uma ordem parcial.
 		\end{enumerate}
 	\end{lemma}
 
-	\begin{definition}[\isa{well_founded}, \isa{well_founded_iff_wf}]
+	\begin{definition}
 		Uma relação \(\succ\) é {\em bem fundada} se não existe cadeia descendente infinita \(a_0 \succ a_1 \succ a_2 \succ \cdots\), isto é, se \(\succ\) é terminante como sistema de redução abstrato.
 	\end{definition}
 
 	A primeira construção que preserva essas propriedades é o produto lexicográfico.
 
-	\begin{definition}[\isa{lex_prod}]
+	\begin{definition}
 		Dadas relações \(\succ_r\) sobre \(A\) e \(\succ_s\) sobre \(B\), a {\em ordem lexicográfica} sobre \(A \times B\) é dada por \((a, b) \succ_{\mathit{lex}} (c, d)\) sse \(a \succ_r c\), ou \(a = c\) e \(b \succ_s d\).
 	\end{definition}
 
-	\begin{lemma}[\isa{partial_ordering_lex_prod}, \isa{total_ordering_lex_prod}, \isa{well_founded_lex_prod}]
+	\begin{lemma}
 		Se \(\succ_r\) e \(\succ_s\) são ordens parciais (resp.\ totais, bem fundadas), então \(\succ_{\mathit{lex}}\) também é.
 	\end{lemma}
 	\begin{proof}
@@ -191,25 +192,25 @@
 
 	Uma segunda construção, mais poderosa, é a extensão de uma ordem a multiconjuntos. Como multiplicidades podem ser infinitas, começamos pelos naturais estendidos.
 
-	\begin{definition}[\isa{nat_inf}]
+	\begin{definition}
 		O conjunto dos {\em naturais estendidos} é \(\Ninf := \mathbb{N} \cup \{\infty\}\), em que \(\infty\) é o maior elemento. A soma é estendida por \(n + \infty = \infty + n = \infty\), e a {\em subtração truncada} por \(m - n := \max(m - n, 0)\) em \(\mathbb{N}\), \(m - \infty := 0\) e \(\infty - n := \infty\). Com \(0\) e \(+\), \(\Ninf\) é um monoide comutativo, de modo que somas finitas \(\sum\) estão disponíveis.
 	\end{definition}
 
-	\begin{definition}[\isa{multisets}, \isa{finite_multisets}, \isa{finite_multiset_iff}, \isa{member_mul}, \isa{fmsingleton}]
+	\begin{definition}
 		Um {\em multiconjunto} sobre \(A\) é uma função \(M \colon A \to \Ninf\); \(M(a)\) é a multiplicidade de \(a\) em \(M\), e \(a \in M\) sse \(M(a) > 0\). \(M\) é {\em finito} se \(\sum_{a \in A} M(a) < \infty\), isto é, se tem suporte finito e nenhuma multiplicidade infinita. Denotamos por \(\FM{A}\) o conjunto dos multiconjuntos finitos sobre \(A\), por \(\emptyset\) o multiconjunto vazio e por \(\fms{a}\) o multiconjunto com exatamente uma ocorrência de \(a\).
 	\end{definition}
 
-	\begin{definition}[\isa{munion}, \isa{minter}, \isa{msum}, \isa{mdiff}, \isa{msubseteq}]
+	\begin{definition}
 		As operações são definidas ponto a ponto: \((M \cup N)(a) := \max(M(a), N(a))\), \((M \cap N)(a) := \min(M(a), N(a))\), \((M \oplus N)(a) := M(a) + N(a)\), \((M \setminus N)(a) := M(a) - N(a)\), e \(M \subseteq N\) sse \(M(a) \leq N(a)\) para todo \(a\).
 	\end{definition}
 
 	\begin{remark}
-		Um subconjunto \(B \subseteq A\) corresponde ao multiconjunto que vale \(\infty\) em \(B\) e \(0\) fora de \(B\); essa correspondência é uma bijeção entre os multiconjuntos com valores em \(\{0, \infty\}\) e os subconjuntos de \(A\) (\isa{bij_betw_sets_Pow}).
+		Um subconjunto \(B \subseteq A\) corresponde ao multiconjunto que vale \(\infty\) em \(B\) e \(0\) fora de \(B\); essa correspondência é uma bijeção entre os multiconjuntos com valores em \(\{0, \infty\}\) e os subconjuntos de \(A\).
 	\end{remark}
 
 	Um multiconjunto diminui quando trocamos alguns de seus elementos por quantidades finitas de elementos menores:
 
-	\begin{definition}[2.3.10; \isa{mul_ext}]
+	\begin{definition}[2.3.10]
 		Seja \(\succ\) uma relação sobre \(A\). A {\em extensão multiconjunto} \(\mul\) de \(\succ\) é a relação sobre \(\FM{A}\) dada por \(M_1 \mul M_2\) sse existem \(X, Y \in \FM{A}\) tais que
 			\[\emptyset \neq X \subseteq M_1, \qquad M_2 = (M_1 \setminus X) \oplus Y \qquad\text{e}\qquad \forall y \in Y.\ \exists x \in X.\ x \succ y.\]
 	\end{definition}
@@ -232,14 +233,14 @@
 
 	O resultado principal sobre a extensão multiconjunto é que ela preserva a boa fundação. A ideia da prova é decompor cada passo \(M_1 \mul M_2\) em {\em passos de um elemento}, que trocam uma única ocorrência de algum \(a\) por um multiconjunto finito de elementos menores que \(a\), e mostrar por indução bem fundada que nenhum multiconjunto finito inicia uma cadeia infinita desses passos.
 
-	\begin{definition}[\isa{mul_step}]
+	\begin{definition}
 		Escrevemos \(M \mstep N\) se existem \(M_0, K \in \FM{A}\) e \(a \in A\) tais que
 			\[M = M_0 \oplus \fms{a}, \qquad N = M_0 \oplus K \qquad\text{e}\qquad a \succ b \text{ para todo } b \in K.\]
 	\end{definition}
 
-	Usaremos que todo multiconjunto finito é obtido de \(\emptyset\) acrescentando um elemento de cada vez, o que dá um princípio de indução sobre \(\FM{A}\) (\isa{finite_multisets_induct}).
+	Usaremos que todo multiconjunto finito é obtido de \(\emptyset\) acrescentando um elemento de cada vez, o que dá um princípio de indução sobre \(\FM{A}\).
 
-	\begin{lemma}[\isa{mul_step_trancl}, \isa{mul_ext_imp_mul_step}]
+	\begin{lemma}
 		\label{ord:mul-step}
 		Se \(M_1 \mul M_2\), então \(M_1 \mstep^+ M_2\).
 	\end{lemma}
@@ -249,7 +250,7 @@
 		e cada elemento de \(Y'\), não sendo dominado por \(a\), é dominado por um elemento de \(X'\). Se \(X' = \emptyset\), então \(Y' = \emptyset\) e acabou; senão, a hipótese de indução, com \(I \oplus Y_a\) no lugar de \(I\), leva \(I \oplus Y_a \oplus X'\) a \(I \oplus Y_a \oplus Y' = I \oplus Y\).
 	\end{proof}
 
-	\begin{lemma}[\isa{mul_step_add_cases}]
+	\begin{lemma}
 		\label{ord:add-cases}
 		Se \(M_0 \oplus \fms{a} \mstep N\), então ou \(N = M \oplus \fms{a}\) para algum \(M\) com \(M_0 \mstep M\), ou \(N = M_0 \oplus K\) para algum \(K \in \FM{A}\) com \(a \succ b\) para todo \(b \in K\).
 	\end{lemma}
@@ -257,7 +258,7 @@
 		O passo troca alguma ocorrência de um \(a'\) por \(K\). Se \(a' = a\), estamos no segundo caso. Senão, \(a'\) ocorre em \(M_0\), e o mesmo passo aplicado a \(M_0\) dá \(M_0 \mstep M\) com \(N = M \oplus \fms{a}\).
 	\end{proof}
 
-	\begin{lemma}[\isa{acc_msum_fmsingleton}, \isa{wf_mul_step}]
+	\begin{lemma}
 		\label{ord:wf-step}
 		Se \(\succ\) é bem fundada, então \(\mstep\) é bem fundada.
 	\end{lemma}
@@ -272,7 +273,7 @@
 		Seja \(\succ\) uma relação sobre \(A\). Então \(\mul\) é bem fundada sse \(\succ\) é bem fundada.
 	\end{theorem}
 	\begin{proof}
-		Se \(\succ\) é bem fundada, \(\mstep\) também é (\Cref{ord:wf-step}), e portanto \(\mstep^+\); como \(\mul \subseteq \mstep^+\) (\Cref{ord:mul-step}), \(\mul\) é bem fundada. Reciprocamente, \(a \succ b\) implica \(\fms{a} \mul \fms{b}\), de modo que uma cadeia infinita \(a_0 \succ a_1 \succ \cdots\) daria a cadeia infinita \(\fms{a_0} \mul \fms{a_1} \mul \cdots\).
+		Se \(\succ\) é bem fundada, \(\mstep\) também é (\Cref{ord:wf-step}), e portanto \(\mstep^+\); como \({\mul} \subseteq {\mstep^+}\) (\Cref{ord:mul-step}), \(\mul\) é bem fundada. Reciprocamente, \(a \succ b\) implica \(\fms{a} \mul \fms{b}\), de modo que uma cadeia infinita \(a_0 \succ a_1 \succ \cdots\) daria a cadeia infinita \(\fms{a_0} \mul \fms{a_1} \mul \cdots\).
 	\end{proof}
 
 	\begin{remark}
@@ -285,18 +286,18 @@
 
 	Provar confluência diretamente é, em geral, difícil: é preciso fechar bifurcações formadas por duas reduções de comprimento arbitrário. Nesta seção reunimos critérios que reduzem esse problema a bifurcações de um passo, ou que obtêm a confluência de uma união de relações a partir da de cada uma delas. Ao longo da seção, \(\rightarrow\), \(\rightarrow_\alpha\), \(\rightarrow_\beta\), \(\rightarrow_1\) e \(\rightarrow_2\) são relações binárias quaisquer sobre um conjunto \(A\).
 
-	\begin{definition}[2.4.1; \isa{diamond}]
+	\begin{definition}[2.4.1]
 		Dizemos que \(\rightarrow\) tem a {\em propriedade do diamante}, e escrevemos \(\diamond(\rightarrow)\), se, sempre que \(t_1 \leftarrow s \rightarrow t_2\), existe \(u\) com \(t_1 \rightarrow u \leftarrow t_2\).
 	\end{definition}
 
-	Por definição, \(\rightarrow\) é confluente exatamente quando \(\diamond(\rightarrow^*)\) (\isa{conf_iff_diamond_rtc}); além disso, toda relação com a propriedade do diamante é fortemente confluente (\isa{diamond_imp_sc}). O diamante, porém, raramente vale para a própria relação de interesse. O lema seguinte permite verificá-lo numa relação auxiliar, intermediária entre \(\rightarrow\) e \(\rightarrow^*\); é assim que, no Capítulo 6, provaremos a confluência de sistemas ortogonais por meio da redução paralela.
+	Por definição, \(\rightarrow\) é confluente exatamente quando \(\diamond(\rightarrow^*)\); além disso, toda relação com a propriedade do diamante é fortemente confluente. O diamante, porém, raramente vale para a própria relação de interesse. O lema seguinte permite verificá-lo numa relação auxiliar, intermediária entre \(\rightarrow\) e \(\rightarrow^*\); é assim que, no Capítulo 6, provaremos a confluência de sistemas ortogonais por meio da redução paralela.
 
 	\begin{lemma}[2.4.2; \isa{diamond_between_imp_confluent}]
 		\label{lemma:diamond-confluent}
-		Sejam \(\rightarrow\) e \(\leadsto\) relações tais que \(\rightarrow \ \subseteq \leadsto \subseteq \ \rightarrow^*\). Se \(\leadsto\) tem a propriedade do diamante, então \(\rightarrow\) é confluente.
+		Sejam \(\rightarrow\) e \(\leadsto\) relações tais que \({\rightarrow} \subseteq {\leadsto} \subseteq {\rightarrow^*}\). Se \(\leadsto\) tem a propriedade do diamante, então \(\rightarrow\) é confluente.
 	\end{lemma}
 	\begin{proof}
-		Das inclusões segue \(\rightarrow^* = \leadsto^*\); basta, portanto, mostrar que \(\leadsto^*\) tem a propriedade do diamante. Escrevemos \(a \leadsto^n b\) para uma redução de \(n\) passos.
+		Das inclusões segue \({\rightarrow^*} = {\leadsto^*}\); basta, portanto, mostrar que \(\leadsto^*\) tem a propriedade do diamante. Escrevemos \(a \leadsto^n b\) para uma redução de \(n\) passos.
 
 		Primeiro, se \(a \leadsto b\) e \(a \leadsto^n c\), existe \(d\) com \(b \leadsto^n d\) e \(c \leadsto d\). De fato, por indução em \(n\): para \(n = 0\) tome \(d = b\); se \(a \leadsto z \leadsto^n c\), o diamante, aplicado a \(a \leadsto b\) e \(a \leadsto z\), dá \(e\) com \(b \leadsto e\) e \(z \leadsto e\), e a hipótese de indução, aplicada a \(z \leadsto e\) e \(z \leadsto^n c\), fornece \(d\) com \(e \leadsto^n d\) e \(c \leadsto d\), donde \(b \leadsto^{n+1} d\).
 
@@ -305,17 +306,18 @@
 
 	Uma outra maneira de obter confluência é decompor a relação numa união de relações mais simples, cada uma confluente, e verificar que elas interagem bem. A noção adequada de interação é a comutação.
 
-	\begin{definition}[2.4.3; \isa{subcommutes}, \isa{subcommutative}, \isa{commutes}]
+	\begin{definition}[2.4.3]
 		Dizemos que \(\rightarrow_\alpha\) e \(\rightarrow_\beta\) {\em comutam} se \({}^*_\alpha{\leftarrow} \cdot \rightarrow^*_\beta \ \subseteq \ \rightarrow^*_\beta \cdot {}^*_\alpha{\leftarrow}\), e que \(\rightarrow_\alpha\) {\em subcomuta} com \(\rightarrow_\beta\) se \({}_\alpha{\leftarrow} \cdot \rightarrow_\beta \ \subseteq \ \rightarrow^=_\beta \cdot {}^=_\alpha{\leftarrow}\). Uma relação é {\em subcomutativa} se subcomuta consigo mesma.
 	\end{definition}
 
 	\begin{lemma}[observações após 2.4.3]
 		\label{com:basicos}
+		\leavevmode
 		\begin{enumerate}
-			\item (\isa{commutes_sym}) Se \(\rightarrow_\alpha\) e \(\rightarrow_\beta\) comutam, então \(\rightarrow_\beta\) e \(\rightarrow_\alpha\) comutam.
-			\item (\isa{commutes_self_iff_confluent}) \(\rightarrow\) comuta consigo mesma se, e somente se, é confluente.
-			\item (\isa{subcommutative_imp_sc}) Toda relação subcomutativa é fortemente confluente.
-			\item (\isa{subcommutes_imp_commutes}) Se \(\rightarrow_\alpha\) subcomuta com \(\rightarrow_\beta\), então \(\rightarrow_\alpha\) e \(\rightarrow_\beta\) comutam.
+			\item Se \(\rightarrow_\alpha\) e \(\rightarrow_\beta\) comutam, então \(\rightarrow_\beta\) e \(\rightarrow_\alpha\) comutam.
+			\item \(\rightarrow\) comuta consigo mesma se, e somente se, é confluente.
+			\item Toda relação subcomutativa é fortemente confluente.
+			\item Se \(\rightarrow_\alpha\) subcomuta com \(\rightarrow_\beta\), então \(\rightarrow_\alpha\) e \(\rightarrow_\beta\) comutam.
 		\end{enumerate}
 	\end{lemma}
 	\begin{proof}
@@ -330,7 +332,7 @@
 		Seja \(\leadsto \ := \bigcup_{\alpha \in I} \rightarrow^*_\alpha\). Claramente \(\bigcup_\alpha \rightarrow_\alpha \ \subseteq \ \leadsto \ \subseteq (\bigcup_\alpha \rightarrow_\alpha)^*\), e \(\leadsto\) tem a propriedade do diamante: uma bifurcação \(b \mathrel{{}^*_\alpha{\leftarrow}} a \rightarrow^*_\beta c\) se fecha, pela comutação, com \(b \rightarrow^*_\beta d \mathrel{{}^*_\alpha{\leftarrow}} c\). O resultado segue do \Cref{lemma:diamond-confluent}.
 	\end{proof}
 
-	\begin{corollary}[2.4.5; \isa{confluent_commute_imp_confluent_Un}]
+	\begin{corollary}[2.4.5]
 		Se \(\rightarrow_1\) e \(\rightarrow_2\) são confluentes e comutam, então \(\rightarrow_1 \cup \rightarrow_2\) é confluente.
 	\end{corollary}
 	\begin{proof}
@@ -339,7 +341,7 @@
 
 	A comutação exige que as duas reduções se fechem sem que um lado precise de passos do outro tipo. Rosen observou que basta uma condição mais fraca, em que um dos lados pode usar ambas as relações.
 
-	\begin{definition}[2.4.6; \isa{requests}]
+	\begin{definition}[2.4.6]
 		Dizemos que \(\rightarrow_2\) {\em pede} \(\rightarrow_1\) se \({}^*_1{\leftarrow} \cdot \rightarrow^*_2 \ \subseteq \ \rightarrow^*_2 \cdot \rightarrow^*_1 \cdot {}^*_1{\leftarrow}\).
 	\end{definition}
 
@@ -354,7 +356,7 @@
 
 	Encerramos a seção com um critério de Staples, que transfere a confluência de uma relação para um refinamento dela.
 
-	\begin{definition}[2.4.8; \isa{refinement}, \isa{compatible_refinement}]
+	\begin{definition}[2.4.8]
 		\(\rightarrow_1\) é um {\em refinamento} de \(\rightarrow_2\) se \(\rightarrow_2 \ \subseteq \ \rightarrow^*_1\). O refinamento é {\em compatível} se, além disso, \(a \rightarrow^*_1 b\) implica que existe \(c\) com \(a \rightarrow^*_2 c\) e \(b \rightarrow^*_2 c\).
 	\end{definition}
 
@@ -370,21 +372,21 @@
 \label{com:mod}
 %-----------------------------------------------------------------------
 
-	Em muitas aplicações, interessa reescrever não termos, mas classes de termos: por exemplo, módulo associatividade e comutatividade de um operador. Seguindo a Seção 2.5 de \cite{Ohl02}, um {\em SRA módulo} (\isa{ARS_mod}) é um SRA \((A, \rightarrow)\) junto com uma relação simétrica \(\Eeq\) sobre \(A\); escrevemos \(\sim \ := \ \Eeq^*\), que é uma relação de equivalência. As noções de confluência passam a admitir que os dois lados de um diagrama terminem em elementos apenas equivalentes.
+	Em muitas aplicações, interessa reescrever não termos, mas classes de termos: por exemplo, módulo associatividade e comutatividade de um operador. Seguindo a Seção 2.5 de \cite{Ohl02}, um {\em SRA módulo} é um SRA \((A, {\rightarrow})\) junto com uma relação simétrica \(\Eeq\) sobre \(A\); escrevemos \({\sim} := {\Eeq^*}\), que é uma relação de equivalência. As noções de confluência passam a admitir que os dois lados de um diagrama terminem em elementos apenas equivalentes.
 
-	\begin{definition}[Ohlebusch 2.5.1, 2.5.2; \isa{CR_mod}, \isa{CON_mod}, \isa{LCON_mod}, \isa{SLCON_mod}, \isa{COH}, \isa{SCOH}, \isa{LCOH}, \isa{COM}, \isa{SCOM}]
-		Seja \(\approx \ := (\rightarrow \cup \leftarrow \cup \sim)^*\) e escreva \(a \jmod b\) se existem \(c, d\) com \(a \rightarrow^* c \sim d \mathrel{{}^*{\leftarrow}} b\). O SRA módulo é
+	\begin{definition}[Ohlebusch 2.5.1, 2.5.2]
+		Seja \({\approx} := ({\rightarrow} \cup {\leftarrow} \cup {\sim})^*\) e escreva \(a \jmod b\) se existem \(c, d\) com \(a \rightarrow^* c \sim d \mathrel{{}^*{\leftarrow}} b\). O SRA módulo é
 		\begin{itemize}
-			\item {\em Church--Rosser módulo \(\sim\)} (\(\mathrm{CR}_\sim\)) se \(\approx \ \subseteq \ \jmod\);
-			\item {\em confluente módulo \(\sim\)} (\(\mathrm{CON}_\sim\)) se \({}^*{\leftarrow} \cdot \rightarrow^* \ \subseteq \ \jmod\);
-			\item {\em localmente confluente módulo \(\sim\)} (\(\mathrm{LCON}_\sim\)) se \(\leftarrow \cdot \rightarrow \ \subseteq \ \jmod\);
+			\item {\em Church--Rosser módulo \(\sim\)} (\(\mathrm{CR}_\sim\)) se \({\approx} \subseteq {\jmod}\);
+			\item {\em confluente módulo \(\sim\)} (\(\mathrm{CON}_\sim\)) se \({}^*{\leftarrow} \cdot \rightarrow^* \ \subseteq \ {\jmod}\);
+			\item {\em localmente confluente módulo \(\sim\)} (\(\mathrm{LCON}_\sim\)) se \(\leftarrow \cdot \rightarrow \ \subseteq \ {\jmod}\);
 			\item {\em fortemente localmente confluente módulo \(\sim\)} (\(\mathrm{SLCON}_\sim\)) se \(\leftarrow \cdot \rightarrow \ \subseteq \ \rightarrow^= \cdot \sim \cdot {}^*{\leftarrow}\).
 		\end{itemize}
-		Para uma relação \(H\) (usada com \(H = \Eeq\) e \(H = \sim\)), as propriedades de {\em coerência} e de {\em comutação} são
+		Para uma relação \(H\) (usada com \(H = {\Eeq}\) e \(H = {\sim}\)), as propriedades de {\em coerência} e de {\em comutação} são
 		\[\begin{aligned}
-			\mathrm{COH}_H &: H \cdot \rightarrow^* \ \subseteq \ \jmod, &
-			\mathrm{LCOH}_H &: H \cdot \rightarrow \ \subseteq \ \jmod, &
-			\mathrm{SCOH}_H &: H \cdot \rightarrow^* \cdot \sim \ \subseteq \ \jmod, \\
+			\mathrm{COH}_H &: H \cdot \rightarrow^* \ \subseteq \ {\jmod}, &
+			\mathrm{LCOH}_H &: H \cdot \rightarrow \ \subseteq \ {\jmod}, &
+			\mathrm{SCOH}_H &: H \cdot \rightarrow^* \cdot \sim \ \subseteq \ {\jmod}, \\
 			\mathrm{COM}_H &: H \cdot \rightarrow^* \ \subseteq \ \rightarrow^* \cdot \sim, &
 			\mathrm{SCOM}_H &: H \cdot \rightarrow \ \subseteq \ \rightarrow^= \cdot \sim.
 		\end{aligned}\]
@@ -392,7 +394,8 @@
 
 	Das definições seguem imediatamente as implicações \(\mathrm{CR}_\sim \Rightarrow \mathrm{CON}_\sim \Rightarrow \mathrm{LCON}_\sim\), \(\mathrm{SLCON}_\sim \Rightarrow \mathrm{LCON}_\sim\) e \(\mathrm{COM}_H \Rightarrow \mathrm{SCOH}_H \Rightarrow \mathrm{COH}_H \Rightarrow \mathrm{LCOH}_H\) (Proposições 2.5.3 e 2.5.4). O lema seguinte mostra que as propriedades de comutação podem ser verificadas com passos isolados de \(\Eeq\) e de \(\rightarrow\).
 
-	\begin{lemma}[Ohlebusch 2.5.5; \isa{COM_E_iff_COM_sim}, \isa{SCOM_imp_COM}]
+	\begin{lemma}[Ohlebusch 2.5.5]
+		\leavevmode
 		\begin{enumerate}
 			\item \(\mathrm{COM}_{\Eeq}\) se, e somente se, \(\mathrm{COM}_\sim\).
 			\item \(\mathrm{SCOM}_{\Eeq}\) implica \(\mathrm{COM}_{\Eeq}\).
@@ -406,7 +409,7 @@
 
 	A proposição a seguir caracteriza \(\mathrm{CR}_\sim\) por bifurcações, como no caso sem equivalência; ela é a base dos critérios do restante da seção.
 
-	\begin{proposition}[Ohlebusch 2.5.6; \isa{CR_mod_equivalences}, \isa{diamond_mod}, \isa{CON_mod_SCOH_imp_CR_mod}]
+	\begin{proposition}[Ohlebusch 2.5.6; \isa{CR_mod_equivalences}]
 		\label{com:2.5.6}
 		São equivalentes: (a) \(\mathrm{CR}_\sim\); (b) \(\sim \cdot {}^*{\leftarrow} \cdot \rightarrow^* \cdot \sim \ \subseteq \ \jmod\); (c) \(\mathrm{CON}_\sim\) e \(\mathrm{SCOH}_\sim\).
 	\end{proposition}
@@ -421,50 +424,50 @@
 
 	Quando \(\rightarrow\) é normalizante, a coerência simples já basta.
 
-	\begin{lemma}[Ohlebusch 2.5.7; \isa{WN_COH_imp_SCOH}, \isa{WN_CON_COH_imp_CR_mod}, \isa{WN_ACR_imp_CR_mod}]
+	\begin{lemma}[Ohlebusch 2.5.7]
 		Se \(\rightarrow\) é normalizante e vale \(\mathrm{COH}_\sim\), então vale \(\mathrm{SCOH}_\sim\). Consequentemente, se \(\rightarrow\) é normalizante, \(\mathrm{CON}_\sim\) e \(\mathrm{COH}_\sim\) implicam \(\mathrm{CR}_\sim\).
 	\end{lemma}
 	\begin{proof}
 		Seja \(a \sim b \rightarrow^* c \sim d\) e seja \(c'\) uma forma normal de \(c\). Se \(x \sim y \rightarrow^* c'\), a coerência dá \(x \rightarrow^* e \sim e' \mathrel{{}^*{\leftarrow}} c'\), e \(e' = c'\) por \(c'\) ser forma normal; logo \(x \rightarrow^* e \sim c'\). Aplicando isso a \(a \sim b \rightarrow^* c'\) e a \(d \sim c \rightarrow^* c'\), obtemos \(a \rightarrow^* \cdot \sim c' \sim \cdot \mathrel{{}^*{\leftarrow}} d\), isto é, \(a \jmod d\). A segunda afirmação segue da \Cref{com:2.5.6}.
 	\end{proof}
 
-	\paragraph{Reduções rotuladas.} Para critérios sem hipótese de terminação, Ohlebusch usa reduções rotuladas e uma medida sobre as palavras de rótulos, no espírito dos diagramas decrescentes de van Oostrom. Um SRA \((A, \{\rightarrow_\alpha\}_{\alpha \in I})\) é uma família de relações; para uma palavra \(\sigma = \alpha_1 \cdots \alpha_n\) sobre \(I\), escrevemos \(\rightarrow_\sigma \ := \ \rightarrow_{\alpha_1} \cdots \rightarrow_{\alpha_n}\) (\isa{steps}). Toda redução em \((\bigcup_{\alpha \in I} \rightarrow_\alpha)^*\) é da forma \(\rightarrow_\sigma\) para alguma palavra \(\sigma\), e vice-versa.
+	\paragraph{Reduções rotuladas.} Para critérios sem hipótese de terminação, Ohlebusch usa reduções rotuladas e uma medida sobre as palavras de rótulos, no espírito dos diagramas decrescentes de van Oostrom. Um SRA \((A, \{\rightarrow_\alpha\}_{\alpha \in I})\) é uma família de relações; para uma palavra \(\sigma = \alpha_1 \cdots \alpha_n\) sobre \(I\), escrevemos \({\rightarrow_\sigma} := {\rightarrow_{\alpha_1}} \cdots {\rightarrow_{\alpha_n}}\). Toda redução em \((\bigcup_{\alpha \in I} \rightarrow_\alpha)^*\) é da forma \(\rightarrow_\sigma\) para alguma palavra \(\sigma\), e vice-versa.
 
-	\begin{definition}[Ohlebusch 2.5.8; \isa{lmm}]
+	\begin{definition}[Ohlebusch 2.5.8]
 		Seja \(\succ\) uma ordem bem fundada sobre \(I\). A {\em medida lexicográfica do máximo} de uma palavra é o multiconjunto
 		\[\lmm{\varepsilon} := \emptyset, \qquad \lmm{\alpha\sigma} := \{\alpha\} \uplus \{\beta \in \lmm{\sigma} \mid \alpha \not\succ \beta\}.\]
 		Por exemplo, para a ordem natural, \(\lmm{132343} = \{1, 3, 3, 4\}\).
 	\end{definition}
 
-	A medida é comparada pela extensão multiconjunto \(\succ_{mul}\) de \(\succ\), que é bem fundada. Duas propriedades serão usadas: \(\lmm{\beta\tau} \succeq_{mul} \lmm{\beta}\) e \(\lmm{\beta\tau} \succ_{mul} \lmm{\tau}\) (\isa{lmm_Cons_ge_single}, \isa{lmm_Cons_gt}); a segunda vale porque \(\lmm{\tau}\) se obtém de \(\lmm{\beta\tau}\) trocando \(\beta\) pelos elementos de \(\lmm{\tau}\) menores que \(\beta\).
+	A medida é comparada pela extensão multiconjunto \(\mul\) de \(\succ\), que é bem fundada. Duas propriedades serão usadas: \(\lmm{\beta\tau} \muleq \lmm{\beta}\) e \(\lmm{\beta\tau} \mul \lmm{\tau}\); a segunda vale porque \(\lmm{\tau}\) se obtém de \(\lmm{\beta\tau}\) trocando \(\beta\) pelos elementos de \(\lmm{\tau}\) menores que \(\beta\).
 
 	\begin{remark}
-		Nesta parte a formalização usa os multiconjuntos e a extensão multiconjunto da biblioteca \texttt{HOL-Library.Multiset}~\cite{HOLMultiset}, e não os da \Cref{ord:2.3.12}.
+		Nesta parte a formalização usa os multiconjuntos e a extensão multiconjunto da biblioteca \texttt{HOL-Library.Multiset}~\cite{HOLMultiset}, e não os do \Cref{ord:2.3.12}.
 	\end{remark}
 
-	\begin{definition}[Ohlebusch 2.5.9; \isa{subcommutes_mod}, \isa{commutes_mod}]
+	\begin{definition}[Ohlebusch 2.5.9]
 		\(\rightarrow_\alpha\) e \(\rightarrow_\beta\) {\em comutam módulo \(\sim\)} se \({}^*_\alpha{\leftarrow} \cdot \rightarrow^*_\beta \ \subseteq \ \rightarrow^*_\beta \cdot \sim \cdot {}^*_\alpha{\leftarrow}\).
 	\end{definition}
 
-	\begin{theorem}[Ohlebusch 2.5.10; \isa{labelled_ARS_mod}, \isa{labelled_commutes_mod}, \isa{labelled_CR_mod}]
+	\begin{theorem}[Ohlebusch 2.5.10; \isa{labelled_commutes_mod}]
 		\label{com:2.5.10}
-		Sejam \(\{\rightarrow_\alpha\}_{\alpha \in I}\) uma família de relações, \(\sim \ = \ \Eeq^*\) com \(\Eeq\) simétrica, \(\succ\) bem fundada sobre \(I\) e \(I_v, I_h \subseteq I\) conjuntos de rótulos verticais e horizontais. Escreva \(\rightarrow_v := \bigcup_{\alpha \in I_v} \rightarrow_\alpha\) e \(\rightarrow_h := \bigcup_{\beta \in I_h} \rightarrow_\beta\), e suponha os três diagramas:
+		Sejam \(\{\rightarrow_\alpha\}_{\alpha \in I}\) uma família de relações, \({\sim} = {\Eeq^*}\) com \(\Eeq\) simétrica, \(\succ\) bem fundada sobre \(I\) e \(I_v, I_h \subseteq I\) conjuntos de rótulos verticais e horizontais. Escreva \({\rightarrow_v} := \bigcup_{\alpha \in I_v} \rightarrow_\alpha\) e \({\rightarrow_h} := \bigcup_{\beta \in I_h} \rightarrow_\beta\), e suponha os três diagramas:
 		\begin{enumerate}[(i)]
-			\item se \(b \mathrel{{}_\alpha{\leftarrow}} a \rightarrow_\beta c\) com \(\alpha \in I_v\), \(\beta \in I_h\), então \(b \rightarrow_{\tau'} d \sim e \mathrel{{}_{\sigma'}{\leftarrow}} c\) com \(\tau'\) horizontal, \(\sigma'\) vertical e \(\lmm{\beta} \succeq_{mul} \lmm{\tau'}\);
+			\item se \(b \mathrel{{}_\alpha{\leftarrow}} a \rightarrow_\beta c\) com \(\alpha \in I_v\), \(\beta \in I_h\), então \(b \rightarrow_{\tau'} d \sim e \mathrel{{}_{\sigma'}{\leftarrow}} c\) com \(\tau'\) horizontal, \(\sigma'\) vertical e \(\lmm{\beta} \muleq \lmm{\tau'}\);
 			\item \(\sim \cdot \rightarrow^*_v \cdot \sim \ \subseteq \ \rightarrow^*_v \cdot \sim \cdot {}^*_h{\leftarrow}\);
 			\item \(\sim \cdot \rightarrow^*_h \cdot \sim \ \subseteq \ \rightarrow^*_h \cdot \sim \cdot {}^*_v{\leftarrow}\).
 		\end{enumerate}
-		Então (1) \(\rightarrow_v\) e \(\rightarrow_h\) comutam módulo \(\sim\); (2) se \(\rightarrow_v = \rightarrow_h = \bigcup_{\alpha \in I} \rightarrow_\alpha\), essa relação é \(\mathrm{CR}_\sim\).
+		Então (1) \(\rightarrow_v\) e \(\rightarrow_h\) comutam módulo \(\sim\); (2) se \({\rightarrow_v} = {\rightarrow_h} = \bigcup_{\alpha \in I} \rightarrow_\alpha\), essa relação é \(\mathrm{CR}_\sim\).
 	\end{theorem}
 	\begin{proof}
-		(1) Mostramos que toda bifurcação \(b \mathrel{{}_\sigma{\leftarrow}} a \rightarrow_\tau c\), com \(\sigma\) vertical e \(\tau\) horizontal, se fecha como \(b \rightarrow^*_h \cdot \sim \cdot {}^*_v{\leftarrow} c\), por indução bem fundada no par \((\lmm{\tau}, |\sigma|)\), ordenado lexicograficamente por \(\succ_{mul}\) e \(>\). Se \(\sigma\) ou \(\tau\) é vazia, não há o que provar. Caso contrário, escreva
+		(1) Mostramos que toda bifurcação \(b \mathrel{{}_\sigma{\leftarrow}} a \rightarrow_\tau c\), com \(\sigma\) vertical e \(\tau\) horizontal, se fecha como \(b \rightarrow^*_h \cdot \sim \cdot {}^*_v{\leftarrow} c\), por indução bem fundada no par \((\lmm{\tau}, |\sigma|)\), ordenado lexicograficamente por \(\mul\) e \(>\). Se \(\sigma\) ou \(\tau\) é vazia, não há o que provar. Caso contrário, escreva
 			\[b \mathrel{{}_{\sigma_1}{\leftarrow}} a_1 \mathrel{{}_\alpha{\leftarrow}} a \rightarrow_\beta a_2 \rightarrow_{\tau_1} c\]
-		e feche a bifurcação colando diagramas menores:
+		e feche a bifurcação colando diagramas menores (\Cref{fig:labelled-commutes}):
 		\begin{enumerate}
-			\item o diagrama (i) fecha o pico \(a_1 \mathrel{{}_\alpha{\leftarrow}} a \rightarrow_\beta a_2\) com \(a_1 \rightarrow_\nu d_1 \sim e_1 \mathrel{{}_{\sigma_2}{\leftarrow}} a_2\), onde \(\lmm{\beta} \succeq_{mul} \lmm{\nu}\);
-			\item como \(\lmm{\tau} \succeq_{mul} \lmm{\nu}\) e \(|\sigma_1| < |\sigma|\), a hipótese de indução fecha \(b \mathrel{{}_{\sigma_1}{\leftarrow}} a_1 \rightarrow_\nu d_1\) com \(b \rightarrow^*_h p_1 \sim q_1 \mathrel{{}^*_v{\leftarrow}} d_1\);
+			\item o diagrama (i) fecha o pico \(a_1 \mathrel{{}_\alpha{\leftarrow}} a \rightarrow_\beta a_2\) com \(a_1 \rightarrow_\nu d_1 \sim e_1 \mathrel{{}_{\sigma_2}{\leftarrow}} a_2\), onde \(\lmm{\beta} \muleq \lmm{\nu}\);
+			\item como \(\lmm{\tau} \muleq \lmm{\nu}\) e \(|\sigma_1| < |\sigma|\), a hipótese de indução fecha \(b \mathrel{{}_{\sigma_1}{\leftarrow}} a_1 \rightarrow_\nu d_1\) com \(b \rightarrow^*_h p_1 \sim q_1 \mathrel{{}^*_v{\leftarrow}} d_1\);
 			\item o diagrama (ii), aplicado a \(e_1 \sim d_1 \rightarrow^*_v q_1 \sim p_1\), dá \(e_1 \rightarrow_{\sigma_3} r_1 \sim t \mathrel{{}^*_h{\leftarrow}} p_1\);
-			\item como \(\lmm{\tau} \succ_{mul} \lmm{\tau_1}\), a hipótese de indução fecha \(r_1 \mathrel{{}_{\sigma_2\sigma_3}{\leftarrow}} a_2 \rightarrow_{\tau_1} c\) com \(r_1 \rightarrow^*_h x_1 \sim y_1 \mathrel{{}^*_v{\leftarrow}} c\);
+			\item como \(\lmm{\tau} \mul \lmm{\tau_1}\), a hipótese de indução fecha \(r_1 \mathrel{{}_{\sigma_2\sigma_3}{\leftarrow}} a_2 \rightarrow_{\tau_1} c\) com \(r_1 \rightarrow^*_h x_1 \sim y_1 \mathrel{{}^*_v{\leftarrow}} c\);
 			\item por fim, o diagrama (iii), aplicado a \(t \sim r_1 \rightarrow^*_h x_1 \sim y_1\), dá \(t \rightarrow^*_h v \sim u \mathrel{{}^*_v{\leftarrow}} y_1\).
 		\end{enumerate}
 		Juntando, \(b \rightarrow^*_h p_1 \rightarrow^*_h t \rightarrow^*_h v \sim u \mathrel{{}^*_v{\leftarrow}} y_1 \mathrel{{}^*_v{\leftarrow}} c\).
@@ -472,13 +475,67 @@
 		(2) Neste caso o item (1) é \(\mathrm{CON}_\sim\) e o diagrama (iii) é \(\mathrm{SCOH}_\sim\); conclui-se pela \Cref{com:2.5.6}.
 	\end{proof}
 
+	\begin{figure}[htbp]
+		\centering
+		\begin{tikzpicture}[scale=0.92, every node/.style={font=\small}]
+			\node (a)  at (0, 0) {\(a\)};
+			\node (a2) at (3.6, 0) {\(a_2\)};
+			\node (c)  at (7.2, 0) {\(c\)};
+			\node (a1) at (0, -1.5) {\(a_1\)};
+			\node (d1) at (2.0, -1.5) {\(d_1\)};
+			\node (e1) at (3.6, -1.5) {\(e_1\)};
+			\node (q1) at (2.0, -2.7) {\(q_1\)};
+			\node (r1) at (3.6, -2.7) {\(r_1\)};
+			\node (x1) at (5.6, -2.7) {\(x_1\)};
+			\node (y1) at (7.2, -2.7) {\(y_1\)};
+			\node (b)  at (0, -3.9) {\(b\)};
+			\node (p1) at (1.3, -3.9) {\(p_1\)};
+			\node (t)  at (3.6, -3.9) {\(t\)};
+			\node (v)  at (5.6, -3.9) {\(v\)};
+			\node (u)  at (7.2, -3.9) {\(u\)};
+
+			\draw[->] (a)  -- node[left] {\(\alpha\)} (a1);
+			\draw[->] (a1) -- node[left] {\(\sigma_1\)} (b);
+			\draw[->] (a)  -- node[above] {\(\beta\)} (a2);
+			\draw[->] (a2) -- node[above] {\(\tau_1\)} (c);
+
+			\draw[->, dashed] (a1) -- node[above] {\(\nu\)} (d1);
+			\draw[->, dashed] (a2) -- node[right] {\(\sigma_2\)} (e1);
+			\draw[densely dotted, thick] (d1) -- node[above] {\(\sim\)} (e1);
+
+			\draw[->, dashed] (b)  -- node[below] {\(h^*\)} (p1);
+			\draw[->, dashed] (d1) -- node[left] {\(v^*\)} (q1);
+			\draw[densely dotted, thick] (p1) -- node[above left=-2pt] {\(\sim\)} (q1);
+
+			\draw[->, dashed] (e1) -- node[right] {\(\sigma_3\)} (r1);
+			\draw[->, dashed] (p1) -- node[below] {\(h^*\)} (t);
+			\draw[densely dotted, thick] (r1) -- node[right] {\(\sim\)} (t);
+
+			\draw[->, dashed] (r1) -- node[above] {\(h^*\)} (x1);
+			\draw[->, dashed] (c)  -- node[right] {\(v^*\)} (y1);
+			\draw[densely dotted, thick] (x1) -- node[above] {\(\sim\)} (y1);
+
+			\draw[->, dashed] (t)  -- node[below] {\(h^*\)} (v);
+			\draw[->, dashed] (y1) -- node[right] {\(v^*\)} (u);
+			\draw[densely dotted, thick] (v)  -- node[below] {\(\sim\)} (u);
+
+			\node[font=\footnotesize] at (1.8, -0.75) {(1)};
+			\node[font=\footnotesize] at (0.9, -2.55) {(2)};
+			\node[font=\footnotesize] at (2.8, -2.75) {(3)};
+			\node[font=\footnotesize] at (5.4, -1.35) {(4)};
+			\node[font=\footnotesize] at (5.4, -3.3) {(5)};
+		\end{tikzpicture}
+		\caption{Colagem dos cinco diagramas na demonstração do \Cref{com:2.5.10}. As setas horizontais usam rótulos de \(I_h\), as verticais usam rótulos de \(I_v\) e as linhas pontilhadas representam equivalências em \(\sim\).}
+		\label{fig:labelled-commutes}
+	\end{figure}
+
 	Rotulando todos os passos com um de dois rótulos, obtemos um critério sem rótulos.
 
 	\begin{corollary}[Ohlebusch 2.5.11; \isa{SLCON_SCOH_imp_CR_mod}]
 		\(\mathrm{SLCON}_\sim\) e \(\mathrm{SCOH}_\sim\) implicam \(\mathrm{CR}_\sim\).
 	\end{corollary}
 	\begin{proof}
-		Aplicamos o \Cref{com:2.5.10} com dois rótulos \(h \succ v\) e \(\rightarrow_h = \rightarrow_v = \rightarrow\). O diagrama (i) é \(\mathrm{SLCON}_\sim\): o lado horizontal \(\rightarrow^=\) tem palavra \(\varepsilon\) ou \(h\), logo medida \(\preceq_{mul} \lmm{h}\). Os diagramas (ii) e (iii) são \(\mathrm{SCOH}_\sim\).
+		Aplicamos o \Cref{com:2.5.10} com dois rótulos \(h \succ v\) e \({\rightarrow_h} = {\rightarrow_v} = {\rightarrow}\). O diagrama (i) é \(\mathrm{SLCON}_\sim\): o lado horizontal \(\rightarrow^=\) tem palavra \(\varepsilon\) ou \(h\), logo medida \(\precmuleq \lmm{h}\). Os diagramas (ii) e (iii) são \(\mathrm{SCOH}_\sim\).
 	\end{proof}
 
 	Finalmente, com terminação, as versões locais bastam, como no Lema de Newman.

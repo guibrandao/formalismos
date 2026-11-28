@@ -1,5 +1,6 @@
 %=======================================================================
 \section{Confluência (Cap. 6)}
+\label{sec:confluencia}
 %=======================================================================
 
 	Chegamos ao tema central: quando um sistema de reescrita de termos é confluente? Para sistemas terminantes, a resposta é dada pelos pares críticos; sem terminação, impomos linearidade à esquerda e controlamos os pares críticos por meio da redução paralela, o que leva à confluência dos sistemas ortogonais e ao Teorema do Fecho Paralelo de Huet. Seguimos o Capítulo 6 de~\cite{BN98}.
@@ -10,19 +11,19 @@
 
 	A confluência de um SRT depende de como os lados esquerdos das regras podem se sobrepor. Duas noções controlam isso: a linearidade, que impede que uma variável seja exigida em dois lugares ao mesmo tempo, e os pares críticos, que descrevem as sobreposições entre regras.
 
-	\begin{definition}[6.3.1; \isa{linear_term}, \isa{left_linear}]
-		Um termo é {\em linear} se nenhuma variável ocorre nele mais de uma vez. Recursivamente: toda variável é linear, e \(f(s_1, \ldots, s_n)\) é linear se cada \(s_i\) é linear e \(\vars{s_i} \cap \vars{s_j} = \emptyset\) para \(i \neq j\). Um SRT \(R\) é {\em linear à esquerda} se \(l\) é linear para toda regra \(l \rightarrow r \in R\).
+	\begin{definition}[6.3.1]
+		Um termo é {\em linear} se nenhuma variável ocorre nele mais de uma vez. Recursivamente: toda variável é linear, e \(f(s_1, \ldots, s_n)\) é linear se cada \(s_i\) é linear e \(\vars{s_i} \cap \vars{s_j} = \emptyset\) para \(i \neq j\). Um SRT \(R\) é {\em linear à esquerda} se \(l\) é linear para toda regra \(l \rightarrow r \in R\), {\em linear à direita} se todo \(r\) é linear, e {\em linear} se é linear à esquerda e à direita.
 	\end{definition}
 
-	\begin{definition}[6.2.1; \isa{CP}]
+	\begin{definition}[6.2.1]
 		Sejam \(l_1 \rightarrow r_1\) e \(l_2 \rightarrow r_2\) variantes (renomeações de variáveis) de regras de \(R\) sem variáveis em comum, \(p \in \pos{l_1}\) tal que \(l_1\termpos{p}\) não é uma variável, e \(\theta\) um unificador mais geral de \(l_1\termpos{p} \stackrel{?}{=} l_2\). Excluindo o caso em que \(p = \epsilon\) e as duas variantes provêm da mesma regra de \(R\), o par
 			\[\langle \theta r_1,\ (\theta l_1)\subpos{\theta r_2}{p} \rangle\]
 		é um {\em par crítico} de \(R\). O conjunto dos pares críticos de \(R\) é denotado por \(\CP{R}\).
 	\end{definition}
 
-	O lema seguinte diz que toda sobreposição não trivial de duas regras é uma instância de um par crítico. É o único ponto em que se usa a existência de unificadores mais gerais (Teorema 4.5.8).
+	O lema seguinte diz que toda sobreposição não trivial de duas regras é uma instância de um par crítico. É o único ponto em que se usa a existência de unificadores mais gerais (\Cref{uni:4.5.8}).
 
-	\begin{lemma}[\isa{overlap_imp_CP}]
+	\begin{lemma}
 		\label{lemma:overlap}
 		Sejam \(l_1 \rightarrow r_1,\, l_2 \rightarrow r_2 \in R\), \(p \in \pos{l_1}\) tal que \(l_1\termpos{p}\) não é variável, e \(\sigma_1, \sigma_2\) substituições com \(\sigma_1(l_1\termpos{p}) = \sigma_2 l_2\). Se não vale \(p = \epsilon\) e \(l_1 \rightarrow r_1 = l_2 \rightarrow r_2\), então existem \(\langle u, v\rangle \in \CP{R}\) e uma substituição \(\delta\) tais que
 			\[\delta u = \sigma_1 r_1 \quad\text{e}\quad \delta v = (\sigma_1 l_1)\subpos{\sigma_2 r_2}{p}.\]
@@ -30,11 +31,11 @@
 	\begin{proof}
 		Seja \(V := \vars{l_1} \cup \vars{r_1}\). Como há infinitas variáveis, podemos renomear \(l_2 \rightarrow r_2\) para uma variante \(l_2' \rightarrow r_2'\) sem variáveis em \(V\); seja \(\pi\) a renomeação com \(\pi l_2' = l_2\) e \(\pi r_2' = r_2\). As duas regras não compartilham variáveis, de modo que uma única substituição pode agir como \(\sigma_1\) sobre a primeira e como \(\sigma_2 \circ \pi\) sobre a segunda:
 			\[\sigma(x) := \begin{cases} \sigma_1(x) & \text{se } x \in V, \\ \sigma_2(\pi(x)) & \text{caso contrário.}\end{cases}\]
-		Então \(\sigma(l_1\termpos{p}) = \sigma_1(l_1\termpos{p}) = \sigma_2 l_2 = \sigma l_2'\), isto é, \(\sigma\) unifica \(l_1\termpos{p}\) e \(l_2'\). Pelo Teorema 4.5.8, existe um unificador mais geral \(\theta\) desse problema, com \(\sigma = \delta \circ \theta\) para alguma \(\delta\). Pela definição, \(\langle u, v\rangle := \langle \theta r_1,\ (\theta l_1)\subpos{\theta r_2'}{p}\rangle\) é um par crítico, e
+		Então \(\sigma(l_1\termpos{p}) = \sigma_1(l_1\termpos{p}) = \sigma_2 l_2 = \sigma l_2'\), isto é, \(\sigma\) unifica \(l_1\termpos{p}\) e \(l_2'\). Pelo \Cref{uni:pair}, existe um unificador mais geral \(\theta\) desse problema, com \(\sigma = \delta \circ \theta\) para alguma \(\delta\). Pela definição, \(\langle u, v\rangle := \langle \theta r_1,\ (\theta l_1)\subpos{\theta r_2'}{p}\rangle\) é um par crítico, e
 			\[\delta u = \sigma r_1 = \sigma_1 r_1, \qquad \delta v = (\sigma l_1)\subpos{\sigma r_2'}{p} = (\sigma_1 l_1)\subpos{\sigma_2 r_2}{p}. \qedhere\]
 	\end{proof}
 
-	\begin{definition}[6.3.6; \isa{orthogonal}]
+	\begin{definition}[6.3.6]
 		Um sistema de reescrita de termos é dito {\em ortogonal} se ele é linear à esquerda e não possui pares críticos.
 	\end{definition}
 
@@ -44,7 +45,7 @@
 
 	Antes de tratar de pares críticos, registramos um critério abstrato de confluência que será usado no Lema da Confluência Forte (\Cref{cp:scl}). Lembre que \(\rightarrow\) é fortemente confluente se toda bifurcação \(b \leftarrow a \rightarrow c\) se fecha com \(b \rightarrow^= d \mathrel{{}^*{\leftarrow}} c\).
 
-	\begin{lemma}[2.7.4; \isa{sc_imp_confluent}]
+	\begin{lemma}[2.7.4]
 		\label{cp:sc-confluent}
 		Toda relação fortemente confluente é confluente.
 	\end{lemma}
@@ -60,8 +61,9 @@
 
 	Reunimos alguns fatos simples sobre como reduções se propagam por substituições e contextos. Eles valem para toda relação \(\rightarrow\) compatível com operações e, em particular, para \(\rightarrow_R\).
 
-	\begin{lemma}[\isa{rtrancl_subst_apply}, \isa{ctxt_closed_rtrancl}, \isa{replace_at_var_rtrancl}]
+	\begin{lemma}
 		\label{cp:aux}
+		\leavevmode
 		\begin{enumerate}
 			\item Se \(\sigma(x) \rightarrow^* \tau(x)\) para todo \(x \in \vars{t}\), então \(\sigma t \rightarrow^* \tau t\).
 			\item Se \(u \rightarrow^* v\) e \(p \in \pos{s}\), então \(s\subpos{u}{p} \rightarrow^* s\subpos{v}{p}\); o mesmo vale para \(\rightarrow\) e \(\rightarrow^=\).
@@ -71,12 +73,12 @@
 
 	O próximo lema descreve onde pode estar uma posição de uma instância \(\sigma l\): dentro da parte de \(l\) que não é variável, ou abaixo de uma ocorrência de variável.
 
-	\begin{lemma}[\isa{poss_subst_apply_cases}]
+	\begin{lemma}
 		\label{cp:poss-cases}
 		Se \(p \in \pos{\sigma l}\), então ou \(p \in \pos{l}\) e \(l\termpos{p}\) não é variável, ou \(p = q_1q_2\) com \(q_1 \in \pos{l}\), \(l\termpos{q_1} = x\) e \(q_2 \in \pos{\sigma(x)}\).
 	\end{lemma}
 
-	\begin{lemma}[\isa{joinable_ctxt_subst}, \isa{strongly_joinable_ctxt_subst}]
+	\begin{lemma}
 		\label{cp:join-closed}
 		Se \(u \join v\) e \(p \in \pos{s}\), então \(s\subpos{\delta u}{p} \join s\subpos{\delta v}{p}\) para toda substituição \(\delta\). O mesmo vale para a junção forte (\Cref{cp:strongly-joinable}).
 	\end{lemma}
@@ -85,14 +87,14 @@
 \subsection{O problema de decisão}
 %-----------------------------------------------------------------------
 
-	A confluência de SRTs finitos é indecidível (Teorema 6.1.1). A prova do livro reduz o problema da palavra para termos fechados ao problema da confluência; formalizamos essa redução, que é o conteúdo matemático do teorema, e não a parte de computabilidade. Para uma constante \(a\) e um termo \(t\), escrevemos \(u^t\) para o termo obtido trocando cada ocorrência de \(a\) em \(u\) por \(t\) (\isa{repl}), e \(\convE{E}\) para o fecho reflexivo, simétrico e transitivo de \(\rightarrow_E\) (\isa{conv}).
+	A confluência de SRTs finitos é indecidível (Teorema 6.1.1). A prova do livro reduz o problema da palavra para termos fechados ao problema da confluência; formalizamos essa redução, que é o conteúdo matemático do teorema, e não a parte de computabilidade. Para uma constante \(a\) e um termo \(t\), escrevemos \(u^t\) para o termo obtido trocando cada ocorrência de \(a\) em \(u\) por \(t\), e \(\convE{E}\) para o fecho reflexivo, simétrico e transitivo de \(\rightarrow_E\).
 
 	\begin{theorem}[6.1.1; \isa{confluence_reduction}]
 		\label{cp:decision}
 		Seja \(E\) um conjunto de identidades com \(\vars{l} = \vars{r}\) para \(l \approx r \in E\), sejam \(s, t\) termos fechados e \(a\) uma constante que não ocorre em \(E\), \(s\) nem \(t\). Sejam \(R := E \cup E^{-1}\) e \(R_{st} := R \cup \{a \rightarrow s,\ a \rightarrow t\}\). Então \(\rightarrow_{R_{st}}\) é confluente sse \(s \convE{E} t\).
 	\end{theorem}
 	\begin{proof}
-		Como \(R\) contém \(E\) e sua inversa, \(\rightarrow_R = \rightarrow_E \cup \leftarrow_E\), e portanto \(\rightarrow_R^* = \convE{E}\).
+		Como \(R\) contém \(E\) e sua inversa, \({\rightarrow_R} = {\rightarrow_E} \cup {\leftarrow_E}\), e portanto \({\rightarrow_R^*} = {\convE{E}}\).
 
 		(\(\Rightarrow\)) Um termo \(u\) sem \(a\) só pode ser reescrito pelas regras de \(R\), e o resultado continua sem \(a\), pois essas regras não contêm \(a\) nem introduzem variáveis. Assim, reduções \(\rightarrow_{R_{st}}^*\) que partem de termos sem \(a\) são reduções \(\rightarrow_R^*\). Pela confluência, a bifurcação \(s \leftarrow a \rightarrow t\) se fecha em algum \(z\), e então \(s \convE{E} z \convE{E} t\).
 
@@ -103,9 +105,9 @@
 \subsection{O Lema e o Teorema dos Pares Críticos}
 %-----------------------------------------------------------------------
 
-	A partir daqui supomos que há infinitas variáveis (locale \isa{TRS_inf}), para que regras sempre possam ser renomeadas. É imediato que todo par crítico \(\langle u, v\rangle\) provém de uma bifurcação \(u \leftarrow s \rightarrow v\) (\isa{CP_fork}). O Lema dos Pares Críticos diz que, reciprocamente, toda bifurcação que não se fecha trivialmente é uma instância de um par crítico. O núcleo da prova é o caso de dois redexes aninhados.
+	A partir daqui supomos que há infinitas variáveis (locale \texttt{TRS\_inf}), para que regras sempre possam ser renomeadas. É imediato que todo par crítico \(\langle u, v\rangle\) provém de uma bifurcação \(u \leftarrow s \rightarrow v\). O Lema dos Pares Críticos diz que, reciprocamente, toda bifurcação que não se fecha trivialmente é uma instância de um par crítico. O núcleo da prova é o caso de dois redexes aninhados.
 
-	\begin{lemma}[\isa{nested_fork}]
+	\begin{lemma}
 		\label{cp:nested}
 		Sejam \(l_1 \rightarrow r_1,\, l_2 \rightarrow r_2 \in R\), \(p_1 \in \pos{s}\) com \(s\termpos{p_1} = \sigma_1 l_1\) e \(p_1p \in \pos{s}\) com \(s\termpos{p_1p} = \sigma_2 l_2\). Então \(t_1 := s\subpos{\sigma_1 r_1}{p_1}\) e \(t_2 := s\subpos{\sigma_2 r_2}{p_1p}\) são juntáveis, ou existem \(\langle u, v\rangle \in \CP{R}\) e \(\delta\) com \(t_1 = s\subpos{\delta u}{p_1}\) e \(t_2 = s\subpos{\delta v}{p_1}\).
 	\end{lemma}
@@ -143,11 +145,12 @@
 		Um SRT terminante é confluente sse \(u \join v\) para todo \(\langle u, v\rangle \in \CP{R}\).
 	\end{corollary}
 
-	\begin{corollary}[6.2.6; \isa{terminating_confluent_iff_CP_normal_forms}]
+	\begin{corollary}[6.2.6]
+		\label{cp:6.2.6}
 		Um SRT terminante é confluente sse, para todo \(\langle u, v\rangle \in \CP{R}\), quaisquer formas normais de \(u\) e de \(v\) coincidem.
 	\end{corollary}
 
-	Se \(R\) é finito, há, a menos de renomeação, finitos pares críticos, e formas normais são computáveis quando \(R\) é terminante; o Corolário 6.2.6 dá então um procedimento de decisão para a confluência de SRTs finitos e terminantes.
+	Se \(R\) é finito, há, a menos de renomeação, finitos pares críticos, e formas normais são computáveis quando \(R\) é terminante; o \Cref{cp:6.2.6} dá então um procedimento de decisão para a confluência de SRTs finitos e terminantes.
 
 %-----------------------------------------------------------------------
 \subsection{Junção forte e o Lema da Confluência Forte}
@@ -155,14 +158,14 @@
 
 	Sem terminação, a junção dos pares críticos não basta para a confluência. Uma condição suficiente é exigir junções em que um dos lados dá no máximo um passo, desde que o sistema seja linear.
 
-	\begin{definition}[6.3.2; \isa{strongly_joinable}]
+	\begin{definition}[6.3.2]
 		\label{cp:strongly-joinable}
-		Dois elementos \(s_1, s_2\) são {\em fortemente juntáveis} se existem \(t_1, t_2\) com \(s_1 \rightarrow^= t_1 \mathrel{{}^*{\leftarrow}} s_2\) e \(s_1 \rightarrow^* t_2 \mathrel{{}^={\leftarrow}} s_2\). Assim, \(\rightarrow\) é fortemente confluente sse \(b, c\) são fortemente juntáveis sempre que \(b \leftarrow a \rightarrow c\) (\isa{sc_iff_strongly_joinable}).
+		Dois elementos \(s_1, s_2\) são {\em fortemente juntáveis} se existem \(t_1, t_2\) com \(s_1 \rightarrow^= t_1 \mathrel{{}^*{\leftarrow}} s_2\) e \(s_1 \rightarrow^* t_2 \mathrel{{}^={\leftarrow}} s_2\). Assim, \(\rightarrow\) é fortemente confluente sse \(b, c\) são fortemente juntáveis sempre que \(b \leftarrow a \rightarrow c\).
 	\end{definition}
 
 	A linearidade entra na prova através do seguinte lema: num termo linear, trocar o termo na posição de uma variável é o mesmo que trocar o valor dessa variável.
 
-	\begin{lemma}[\isa{linear_replace_at_var}, \isa{linear_subst_reflcl}]
+	\begin{lemma}
 		\label{cp:linear}
 		Seja \(l\) linear.
 		\begin{enumerate}
@@ -185,7 +188,7 @@
 
 	Combinando com o \Cref{cp:sc-confluent}, obtemos:
 
-	\begin{corollary}[\isa{linear_strongly_joinable_CP_imp_confluent}]
+	\begin{corollary}
 		Se \(R\) é linear e todo par crítico de \(R\) é fortemente juntável, então \(R\) é confluente.
 	\end{corollary}
 
@@ -195,7 +198,7 @@
 
 	Sem a terminação, o Lema dos Pares Críticos não basta para concluir a confluência. Para sistemas lineares à esquerda, a ferramenta adequada é a redução paralela: um passo que contrai, de uma só vez, vários redexes em posições paralelas. Mostraremos que, sob hipóteses sobre os pares críticos, ela tem a propriedade do diamante, o que dá a confluência de \(\rightarrow\) pelo \Cref{lemma:diamond-confluent}.
 
-	\begin{definition}[6.3.7; \isa{parallel_set}, \isa{replace_at_set}, \isa{par_rstep_at}, \isa{par_rstep}]
+	\begin{definition}[6.3.7]
 		\label{def:par}
 		Dizemos que um conjunto de posições \(P\) de um termo \(s\) é paralelo se \(p \parallel q\) ou \(p = q\) para todo \(p, q \in P\). Seja \(P\) um conjunto de posições paralelo. Dado \(t_p\) para cada \(p \in P\) definimos a notação
 			\[s\subpos{t_p}{p\in P} := s\subpos{t_{p_1}}{p_1}\ldots \subpos{t_{p_n}}{p_n}.\]
@@ -210,14 +213,14 @@
 		\[s\subpos{t_{pq}}{pq \in Q} = s\subpos{(s\termpos{p})\subpos{t_{pq}}{q \in Q_p}}{p \in P}, \qquad Q := \{pq \mid p \in P,\ q \in Q_p\}.\]
 
 	\begin{remark}
-		Na formalização, \(s\subpos{t_p}{p\in P}\) é definido substituindo sucessivamente ao longo de uma enumeração de \(P\) fixada por escolha, e prova-se que o resultado não depende da enumeração (\isa{replace_at_set_any_order}). Os fatos acima são \isa{replace_at_set_empty}, \isa{replace_at_set_subt_at}, \isa{replace_at_set_overwrite}, \isa{subst_replace_at_set} e \isa{replace_at_set_nested}; todos são provados por uma descrição recursiva em \(s\) (\isa{replace_par}, \isa{replace_at_set_replace_par}).
+		Na formalização, \(s\subpos{t_p}{p\in P}\) é definido substituindo sucessivamente ao longo de uma enumeração de \(P\) fixada por escolha; mostra-se que o resultado não depende da enumeração e provam-se os fatos acima por meio de uma descrição recursiva em \(s\).
 	\end{remark}
 
 	Um passo comum é um passo paralelo com um só redex, e um passo paralelo pode ser simulado contraindo os redexes um a um:
 
-	\begin{fact}[6.3.8; \isa{rstep_subset_par_rstep}, \isa{par_rstep_subset_rtrancl}]
+	\begin{fact}[6.3.8]
 	\label{fact:par}
-	\(\rightarrow \ \subseteq \ \parared{}{} \ \subseteq \ \rightarrow^*\)
+	\({\rightarrow} \subseteq {\parared{}{}} \subseteq {\rightarrow^*}\).
 	\end{fact}
 	\begin{proof}
 		Se \(s \rightarrow t\) contrai o redex na posição \(p\), então \(s \parared{}{\{p\}} t\). Reciprocamente, seja \(s \parared{}{P} t\) com \(P = \{p_1, \ldots, p_n\}\). Contraindo o redex em \(p_1\) obtemos \(s \rightarrow s'\); como as demais posições são paralelas a \(p_1\), elas continuam sendo posições de \(s'\) com os mesmos redexes (\Cref{lemma:paralelo-subst1}(4)). Por indução em \(n\), \(s' \rightarrow^* t\).
@@ -225,7 +228,7 @@
 
 	Os três lemas seguintes descrevem como \(\parared{}{}\) se comporta em relação a contextos e substituições. O primeiro diz que passos paralelos em subtermos disjuntos se juntam num só.
 
-	\begin{lemma}[\isa{par_rstep_at_nested}, \isa{par_rstep_replace_at_set}]
+	\begin{lemma}
 		\label{lemma:nested}
 		Seja \(P \subseteq \pos{s}\) um conjunto paralelo e, para cada \(p \in P\), seja \(s\termpos{p} \parared{}{Q_p} u_p\). Defina \(Q := \{pq \mid p \in P,\ q \in Q_p\}\). Segue que
 			\[s \parared{}{Q} s\subpos{u_p}{p \in P}.\]
@@ -235,7 +238,7 @@
 		O conjunto \(Q\) é paralelo: duas posições \(pq \neq p'q'\) de \(Q\) são paralelas porque \(p \parallel p'\) ou, se \(p = p'\), porque \(q \parallel q'\). Cada \(pq \in Q\) é posição de um redex de \(s\), pois \(s\termpos{pq} = (s\termpos{p})\termpos{q}\). Contrair todos esses redexes em \(s\) é o mesmo que contrair, dentro de cada \(s\termpos{p}\), os redexes em \(Q_p\), o que dá exatamente \(s\subpos{u_p}{p \in P}\).
 	\end{proof}
 
-	\begin{lemma}[6.4.1; \isa{par_rstep_parallel_ctxt}]
+	\begin{lemma}[6.4.1]
 		\label{lemma:combine}
 		Seja \(P \subseteq \pos{s}\) um conjunto paralelo. Se \(s_p \parared{}{} t_p\) para todo \(p \in P\), então
 			\[s\subpos{s_p}{p \in P} \parared{}{} s\subpos{t_p}{p \in P}.\]
@@ -244,9 +247,9 @@
 		Seja \(s' := s\subpos{s_p}{p \in P}\). Então \(s'\termpos{p} = s_p\) para \(p \in P\), e o \Cref{lemma:nested} dá \(s' \parared{}{} s'\subpos{t_p}{p \in P} = s\subpos{t_p}{p \in P}\).
 	\end{proof}
 
-	\begin{lemma}[6.4.2; \isa{par_rstep_subst}, \isa{par_rstep_at_subst}]
+	\begin{lemma}[6.4.2]
 		\label{lemma:par-closed}
-		\mbox{}\par\vspace{-0.4\baselineskip}
+		\leavevmode
 		\begin{enumerate}
 			\item Se \(\sigma(x) \parared{}{} \tau(x)\) para todo \(x \in \vars{t}\), então \(\sigma t \parared{}{} \tau t\).
 			\item Se \(s \parared{}{P} t\), então \(\sigma s \parared{}{P} \sigma t\) para toda substituição \(\sigma\).
@@ -264,9 +267,9 @@
 
 	Escrevemos \(t_0 \mathrel{{}^{P_0}{\leftleftarrows}} s \parared{}{P_1} t_1\), e chamamos isso de uma {\em bifurcação}, quando \(s \parared{}{P_0} t_0\) e \(s \parared{}{P_1} t_1\); ela é {\em fechável} se existe \(u\) com \(t_0 \parared{}{} u\) e \(t_1 \parared{}{} u\).
 
-	A estratégia das provas dos Teoremas 6.3.10 e 6.4.8 é cortar \(s\) em subtermos que não se tocam, fechar a bifurcação em cada um e recombinar os resultados. Os cortes são feitos nas posições de \(P_0 \cup P_1\) que não estão abaixo de nenhuma outra (Figura~\ref{fig:outermost}). Com essa escolha, todo redex fica dentro de algum pedaço e, em cada pedaço, um dos dois passos contrai a raiz.
+	A estratégia das provas dos \Cref{thm:6.3.10,thm:6.4.8} é cortar \(s\) em subtermos que não se tocam, fechar a bifurcação em cada um e recombinar os resultados. Os cortes são feitos nas posições de \(P_0 \cup P_1\) que não estão abaixo de nenhuma outra (\Cref{fig:outermost}). Com essa escolha, todo redex fica dentro de algum pedaço e, em cada pedaço, um dos dois passos contrai a raiz.
 
-	\begin{figure}[ht]
+	\begin{figure}[htbp]
 		\centering
 		\tikzset{
 			p0/.style={circle, fill=black, inner sep=1.6pt},
@@ -319,19 +322,19 @@
 		\label{fig:outermost}
 	\end{figure}
 
-	\begin{definition}[\isa{outermost}]
+	\begin{definition}
 		As {\em posições mais externas} de um conjunto de posições \(S\) são \(S^{\uparrow} := \{p \in S \mid \text{não existe } q \in S \text{ com } q < p\}\).
 	\end{definition}
 
 	Claramente \(S^{\uparrow} \subseteq S\), e \(S^{\uparrow}\) é paralelo: duas posições distintas e não paralelas são comparáveis, e a de baixo não seria mais externa. Além disso, toda \(p \in S\) está abaixo de (ou em) alguma \(q \in S^{\uparrow}\), por indução no comprimento de \(p\): se \(p\) não é mais externa, há \(q \in S\) mais curta com \(q < p\), e basta aplicar a hipótese de indução a \(q\).
 
 	\begin{remark}
-		O livro não define \(S^{\uparrow}\) separadamente. Na prova do Teorema 6.4.8, \((P_0 \cup P_1)^{\uparrow}\) aparece como \(A := A_0 \cup A_1\), com \(A_i := \{p \in P_i \mid \nexists q \in P_{1-i}.\ q < p\}\); na prova do Teorema 6.3.10, como \(A_0 \cup A_1 \cup (P_0 \cap P_1)\). As duas propriedades acima (\isa{parallel_set_outermost}, \isa{outermost_exists}) são usadas no livro sem demonstração, ao aplicar o Lema 6.4.3 a \(A\).
+		O livro não define \(S^{\uparrow}\) separadamente. Na prova do Teorema 6.4.8, \((P_0 \cup P_1)^{\uparrow}\) aparece como \(A := A_0 \cup A_1\), com \(A_i := \{p \in P_i \mid \nexists q \in P_{1-i}.\ q < p\}\); na prova do Teorema 6.3.10, como \(A_0 \cup A_1 \cup (P_0 \cap P_1)\). As duas propriedades acima são usadas no livro sem demonstração, ao aplicar o Lema 6.4.3 a \(A\).
 	\end{remark}
 
 	O lema seguinte é a recíproca do \Cref{lemma:nested}: um passo paralelo se decompõe em passos independentes nos subtermos abaixo de um conjunto de cortes.
 
-	\begin{lemma}[6.4.3; \isa{par_rstep_at_decompose}]
+	\begin{lemma}[6.4.3]
 		\label{lemma:decompose}
 		Sejam \(s \parared{}{P} t\) e \(A \subseteq \pos{s}\) um conjunto paralelo tal que para toda \(p \in P\) existe \(a \in A\) com \(a \leq p\). Então
 		\begin{enumerate}
@@ -349,7 +352,7 @@
 
 	Aplicando o \Cref{lemma:decompose} às posições mais externas, reduzimos o fechamento de uma bifurcação ao caso em que um dos passos contrai a raiz.
 
-	\begin{lemma}[\isa{par_peak_outermost}, \isa{par_rstep_at_outermost}]
+	\begin{lemma}
 		\label{lemma:outermost}
 		Sejam \(t_0 \mathrel{{}^{P_0}{\leftleftarrows}} s \parared{}{P_1} t_1\) e \(Q := (P_0 \cup P_1)^{\uparrow}\). Para cada \(q \in Q\) temos a bifurcação
 			\[t_0\termpos{q} \mathrel{{}^{P_0/q}{\leftleftarrows}} s\termpos{q} \parared{}{P_1/q} t_1\termpos{q},\]
@@ -362,7 +365,7 @@
 			\[t_i = s\subpos{t_i\termpos{q}}{q \in Q} \parared{}{} s\subpos{u_q}{q \in Q} = u. \qedhere\]
 	\end{proof}
 
-	\begin{figure}[ht]
+	\begin{figure}[htbp]
 		\centering
 		\newcommand{\arvore}[5]{%
 			\begin{scope}[shift={#1}]
@@ -387,13 +390,13 @@
 		\label{fig:fechamento}
 	\end{figure}
 
-	Assim (Figura~\ref{fig:fechamento}), basta fechar bifurcações \(t_0 \mathrel{{}^{P_0}{\leftleftarrows}} s \parared{}{P_1} t_1\) com \(\epsilon \in P_0\) (o caso \(\epsilon \in P_1\) é simétrico). Como \(P_0\) é paralelo, \(P_0 = \{\epsilon\}\): \(s = \sigma l\) e \(t_0 = \sigma r\) para uma regra \(l \rightarrow r\). Pense em \(l\) como uma parte de cima fixa, com \(\sigma\) preenchendo os buracos (as variáveis). Cada redex de \(P_1\) cai
+	Assim (\Cref{fig:fechamento}), basta fechar bifurcações \(t_0 \mathrel{{}^{P_0}{\leftleftarrows}} s \parared{}{P_1} t_1\) com \(\epsilon \in P_0\) (o caso \(\epsilon \in P_1\) é simétrico). Como \(P_0\) é paralelo, \(P_0 = \{\epsilon\}\): \(s = \sigma l\) e \(t_0 = \sigma r\) para uma regra \(l \rightarrow r\). Pense em \(l\) como uma parte de cima fixa, com \(\sigma\) preenchendo os buracos (as variáveis). Cada redex de \(P_1\) cai
 	\begin{itemize}
 		\item na parte de cima de \(l\): é uma sobreposição com \(l \rightarrow r\), isto é, uma instância de um par crítico (\Cref{lemma:overlap}); é só aqui que entram as hipóteses sobre \(R\) (ortogonal ou paralelamente fechado);
 		\item ou dentro de um buraco \(\sigma(x)\): então \(P_1\) só troca o conteúdo dos buracos e, se \(l\) é linear, \(t_1 = \tau l\) com \(\sigma(x) \parared{}{} \tau(x)\) (\Cref{lemma:6.4.4}); logo \(t_1 \rightarrow \tau r\) e \(t_0 = \sigma r \parared{}{} \tau r\).
 	\end{itemize}
 
-	\begin{lemma}[6.4.4; \isa{par_rstep_at_linear}]
+	\begin{lemma}[6.4.4]
 		\label{lemma:6.4.4}
 		Sejam \(l\) um termo linear e \(\sigma l \parared{}{P} t\), tal que nenhuma \(p \in P\) é uma posição não variável de \(l\). Então existe uma substituição \(\tau\) tal que
 			\[t = \tau l \quad\text{e}\quad \sigma(x) \parared{}{} \tau(x) \text{ para todo } x \in \vars{l}.\]
@@ -414,7 +417,7 @@
 
 	Num sistema ortogonal, o primeiro caso da discussão acima não ocorre, exceto quando os dois passos contraem a raiz com a mesma regra.
 
-	\begin{lemma}[\isa{root_overlap}]
+	\begin{lemma}
 		\label{lemma:root-overlap}
 		Se \(\CP{R} = \emptyset\), \(l_1 \rightarrow r_1, l_2 \rightarrow r_2 \in R\) e \(\sigma_1 l_1 = \sigma_2 l_2\), então \(\sigma_1 r_1 = \sigma_2 r_2\).
 	\end{lemma}
@@ -422,7 +425,7 @@
 		Se as regras são distintas, o \Cref{lemma:overlap} com \(p = \epsilon\) daria um par crítico. Logo as regras são iguais, \(\sigma_1\) e \(\sigma_2\) coincidem em \(\vars{l_1} \supseteq \vars{r_1}\), e \(\sigma_1 r_1 = \sigma_2 r_1 = \sigma_2 r_2\).
 	\end{proof}
 
-	\begin{lemma}[\isa{orthogonal_root_peak}]
+	\begin{lemma}
 		\label{lemma:root-peak}
 		Seja \(R\) ortogonal e sejam \(t_0 \mathrel{{}^{P_0}{\leftleftarrows}} s \parared{}{P_1} t_1\) com \(\epsilon \in P_0\). Então existe \(u\) tal que \(t_0 \parared{}{} u\) e \(t_1 \parared{}{} u\).
 	\end{lemma}
@@ -445,7 +448,7 @@
 		Todo SRT ortogonal é confluente.
 	\end{corollary}
 	\begin{proof}
-		Pelo \Cref{fact:par}, \(\rightarrow \ \subseteq \ \parared{}{} \ \subseteq \ \rightarrow^*\); pelo \Cref{thm:6.3.10} e pelo \Cref{lemma:diamond-confluent}, \(\rightarrow\) é confluente.
+		Pelo \Cref{fact:par}, \({\rightarrow} \subseteq {\parared{}{}} \subseteq {\rightarrow^*}\); pelo \Cref{thm:6.3.10} e pelo \Cref{lemma:diamond-confluent}, \(\rightarrow\) é confluente.
 	\end{proof}
 
 %=======================================================================
@@ -454,29 +457,30 @@
 
 	A ortogonalidade proíbe pares críticos. Huet observou que basta que cada par crítico se feche com um único passo paralelo, na direção certa.
 
-	\begin{definition}[6.4.5; \isa{parallel_closed}]
+	\begin{definition}[6.4.5]
 		Um SRT \(R\) é {\em paralelamente fechado} se \(v \parared{R}{} u\) para todo par crítico \(\langle u, v\rangle \in \CP{R}\). Note a orientação: para \(\langle u, v\rangle = \langle \theta r_1, (\theta l_1)\subpos{\theta r_2}{p}\rangle\), exige-se que o termo obtido pelo passo {\em interno} reduza em paralelo ao obtido pelo passo {\em externo}.
 	\end{definition}
 
-	Todo SRT ortogonal é paralelamente fechado (\isa{orthogonal_imp_parallel_closed}), pois não tem pares críticos. Agora, porém, uma sobreposição na raiz produz uma nova bifurcação, e é preciso garantir que o processo termina. Para isso medimos o quanto os dois passos se sobrepõem. Lembre que \(|t| = |\pos{t}| \geq 1\) é o tamanho de \(t\).
+	Todo SRT ortogonal é paralelamente fechado, pois não tem pares críticos. Agora, porém, uma sobreposição na raiz produz uma nova bifurcação, e é preciso garantir que o processo termina. Para isso medimos o quanto os dois passos se sobrepõem. Lembre que \(|t| = |\pos{t}| \geq 1\) é o tamanho de \(t\).
 
-	\begin{definition}[6.4.6; \isa{overlap}, \isa{overlap_size}]
+	\begin{definition}[6.4.6]
 		Para uma bifurcação \(t_0 \mathrel{{}^{P_0}{\leftleftarrows}} s \parared{}{P_1} t_1\), a {\em sobreposição} de \(P_0\) e \(P_1\) é o conjunto das posições de redex de cada passo que estão abaixo de (ou em) alguma posição de redex do outro:
 			\[P_0 \sqcap P_1 := \{p \in P_0 \mid \exists q \in P_1.\ q \leq p\} \cup \{q \in P_1 \mid \exists p \in P_0.\ p \leq q\},\]
-		e o seu tamanho é \(|s|_{P_0 \sqcap P_1}| := \sum_{p \in P_0 \sqcap P_1} |s\termpos{p}|\). Note que \(P_0 \sqcap P_1\) é um {\em conjunto}: uma posição em \(P_0 \cap P_1\) é contada uma única vez. A notação \(|s|_{P_0 \sqcap P_1}|\) é apenas um nome para essa soma, e não o tamanho de um subtermo. Como \(P_0 \sqcap P_1 = P_1 \sqcap P_0\), temos \(|s|_{P_0 \sqcap P_1}| = |s|_{P_1 \sqcap P_0}|\) (\isa{overlap_sym}, \isa{overlap_size_sym}).
+		e o seu tamanho é \(|s|_{P_0 \sqcap P_1}| := \sum_{p \in P_0 \sqcap P_1} |s\termpos{p}|\). Note que \(P_0 \sqcap P_1\) é um {\em conjunto}: uma posição em \(P_0 \cap P_1\) é contada uma única vez. A notação \(|s|_{P_0 \sqcap P_1}|\) é apenas um nome para essa soma, e não o tamanho de um subtermo. Como \(P_0 \sqcap P_1 = P_1 \sqcap P_0\), temos \(|s|_{P_0 \sqcap P_1}| = |s|_{P_1 \sqcap P_0}|\).
 	\end{definition}
 
 	\begin{lemma}[6.4.7]
 		\label{lemma:6.4.7}
 		Sejam \(P_0, P_1 \subseteq \pos{s}\) paralelos.
 		\begin{enumerate}
-			\item (\isa{sum_term_size_parallel}) Se \(P\) é um conjunto paralelo de posições de \(t\), então \(\sum_{p \in P} |t\termpos{p}| \leq |t|\).
-			\item (\isa{overlap_size_le}) \(|s|_{P_0 \sqcap P_1}| \leq \sum_{p \in P_0} |s\termpos{p}|\).
-			\item (\isa{overlap_size_root}) Se \(P_0 = \{\epsilon\}\), então \(\sum_{p \in P_1} |s\termpos{p}| \leq |s|_{P_0 \sqcap P_1}|\).
-			\item (\isa{overlap_size_outermost}) Para toda posição \(q\), \(|(s\termpos{q})|_{(P_0/q) \sqcap (P_1/q)}| \leq |s|_{P_0 \sqcap P_1}|\).
+			\item Se \(P\) é um conjunto paralelo de posições de \(t\), então \(\sum_{p \in P} |t\termpos{p}| \leq |t|\).
+			\item \(|s|_{P_0 \sqcap P_1}| \leq \sum_{p \in P_0} |s\termpos{p}|\).
+			\item Se \(P_0 = \{\epsilon\}\), então \(\sum_{p \in P_1} |s\termpos{p}| \leq |s|_{P_0 \sqcap P_1}|\).
+			\item Para toda posição \(q\), \(|(s\termpos{q})|_{(P_0/q) \sqcap (P_1/q)}| \leq |s|_{P_0 \sqcap P_1}|\).
 		\end{enumerate}
 	\end{lemma}
 	\begin{proof}
+		\leavevmode
 		\begin{enumerate}
 			\item Subtermos em posições paralelas ocupam conjuntos disjuntos de posições de \(t\), e \(t\termpos{p}\) ocupa \(|t\termpos{p}|\) delas.
 			\item Agrupe as posições de \(P_0 \sqcap P_1\) segundo a posição \(p \in P_0\) acima delas: cada \(w \in P_0 \sqcap P_1\) está abaixo de (ou em) exatamente uma \(p \in P_0\), pois \(P_0\) é paralelo. As posições do grupo de \(p\) são paralelas entre si: além de \(p\), só contém posições de \(P_1\) estritamente abaixo de \(p\), e \(p\) não pode estar no grupo junto com uma delas, porque então \(p\) estaria abaixo de alguma \(q \in P_1\) e teríamos \(q < w\) em \(P_1\). Por (1), a soma sobre o grupo de \(p\) é no máximo \(|s\termpos{p}|\); somando sobre \(p \in P_0\), obtém-se a desigualdade.
@@ -487,7 +491,7 @@
 
 	Como no caso ortogonal, o núcleo da prova é uma bifurcação em que um dos passos contrai a raiz. A diferença é que, agora, uma sobreposição com a parte de cima de \(l\) é resolvida trocando a bifurcação por outra com sobreposição menor.
 
-	\begin{lemma}[\isa{parallel_closed_root_peak}]
+	\begin{lemma}
 		\label{lemma:pc-root-peak}
 		Seja \(R\) linear à esquerda e paralelamente fechado, e seja \(t_0 \mathrel{{}^{P_0}{\leftleftarrows}} s \parared{}{P_1} t_1\) com \(\epsilon \in P_0\). Suponha que toda bifurcação \(t_0' \mathrel{{}^{P_0'}{\leftleftarrows}} s' \parared{}{P_1'} t_1'\) com \(|s'|_{P_0' \sqcap P_1'}| < |s|_{P_0 \sqcap P_1}|\) é fechável. Então existe \(u\) com \(t_0 \parared{}{} u\) e \(t_1 \parared{}{} u\).
 	\end{lemma}
@@ -496,7 +500,7 @@
 
 		Se nenhuma \(w \in P_1\) é uma posição não variável de \(l\), procedemos como no caso ortogonal: o \Cref{lemma:6.4.4} dá \(\tau\) com \(t_1 = \tau l\) e \(\sigma(x) \parared{}{} \tau(x)\), e \(u := \tau r\) fecha a bifurcação.
 
-		Suponha então que \(q \in P_1\) é uma posição não variável de \(l\), de modo que \(\sigma(l\termpos{q}) = s\termpos{q} = \sigma_q l_q\). Se \(q = \epsilon\) e \(l_q \rightarrow r_q = l \rightarrow r\), então \(P_1 = \{\epsilon\}\), \(\sigma\) e \(\sigma_\epsilon\) coincidem em \(\vars{l}\) e \(t_1 = t_0\). Caso contrário, seja \(s' := s\subpos{\sigma_q r_q}{q}\) o resultado de contrair apenas o redex em \(q\). Formamos uma nova bifurcação \(t_1 \mathrel{{}^{P_1 \setminus \{q\}}{\leftleftarrows}} s' \parared{}{P'} t_0\):
+		Suponha então que \(q \in P_1\) é uma posição não variável de \(l\), de modo que \(\sigma(l\termpos{q}) = s\termpos{q} = \sigma_q l_q\). Se \(q = \epsilon\) e \(l_q \rightarrow r_q = l \rightarrow r\), então \(P_1 = \{\epsilon\}\), \(\sigma\) e \(\sigma_\epsilon\) coincidem em \(\vars{l}\) e \(t_1 = t_0\). Caso contrário, seja \(s' := s\subpos{\sigma_q r_q}{q}\) o resultado de contrair apenas o redex em \(q\). Formamos uma nova bifurcação \(t_1 \mathrel{{}^{P_1 \setminus \{q\}}{\leftleftarrows}} s' \parared{}{P'} t_0\) (\Cref{fig:pc-root-peak}):
 		\begin{itemize}
 			\item Pelo \Cref{lemma:overlap}, existem \(\langle u_1, u_2\rangle \in \CP{R}\) e \(\delta\) com \(\delta u_1 = \sigma r = t_0\) e \(\delta u_2 = s'\). Como \(R\) é paralelamente fechado, \(u_2 \parared{}{} u_1\), e pelo \Cref{lemma:par-closed}(2), \(s' \parared{}{P'} t_0\) para algum \(P'\).
 			\item Os redexes de \(P_1 \setminus \{q\}\) são paralelos a \(q\) e, portanto, continuam intactos em \(s'\) (\Cref{lemma:paralelo-subst1}(4)); contraí-los em \(s'\) dá \(t_1\).
@@ -505,6 +509,28 @@
 		\end{itemize}
 		Pela hipótese, a nova bifurcação é fechável, e o termo que a fecha também fecha a original.
 	\end{proof}
+
+	\begin{figure}[htbp]
+		\centering
+		\begin{tikzpicture}[scale=0.92, every node/.style={font=\small}]
+			\node (s)  at (0, 0) {\(s = \sigma l\)};
+			\node (t0) at (-3.7, -1.6) {\(t_0 = \sigma r\)};
+			\node (sp) at (0, -1.6) {\(s' = s\subpos{\sigma_q r_q}{q}\)};
+			\node (t1) at (3.7, -1.6) {\(t_1\)};
+			\node (u)  at (0, -3.3) {\(u\)};
+
+			\draw[->] (s)  -- node[above left] {\(\{\epsilon\}\)} (t0);
+			\draw[->] (s)  -- node[right] {\(\{q\}\)} (sp);
+			\draw[->] (s)  -- node[above right] {\(P_1\)} (t1);
+			\draw[->, dashed] (sp) -- node[below=1pt, pos=0.48, font=\footnotesize] {\(P'\)} (t0);
+			\draw[->] (sp) -- node[below=1pt, pos=0.46, font=\footnotesize] {\(P_1 \setminus \{q\}\)} (t1);
+			\draw[->, dashed] (t0) -- (u);
+			\draw[->, dashed] (t1) -- (u);
+			\node[font=\footnotesize] at (0, -2.55) {(HI)};
+		\end{tikzpicture}
+		\caption{Redução de uma sobreposição crítica na raiz (\Cref{lemma:pc-root-peak}). Contrair apenas o redex crítico em \(q \in P_1\) produz \(s'\), que reduz em paralelo a \(t_0\) por fecho paralelo do par crítico e a \(t_1\) pelos redexes restantes \(P_1 \setminus \{q\}\), formando uma bifurcação de sobreposição estritamente menor.}
+		\label{fig:pc-root-peak}
+	\end{figure}
 
 	\begin{theorem}[6.4.8, Teorema do Fecho Paralelo; \isa{parallel_closure_theorem}]
 		\label{thm:6.4.8}
@@ -522,5 +548,5 @@
 	\end{proof}
 
 	\begin{remark}
-		Como todo SRT ortogonal é paralelamente fechado, o \Cref{thm:6.3.10} também é um caso particular do \Cref{thm:6.4.8}; na formalização, porém, ele é demonstrado diretamente, como acima. Mais geralmente, um SRT linear à esquerda cujos pares críticos são todos triviais (\(u = v\)), dito {\em fracamente ortogonal} (\isa{weakly_orthogonal}), é paralelamente fechado, pois \(\parared{}{}\) é reflexiva, e portanto confluente (\isa{weakly_orthogonal_imp_confluent}).
+		Como todo SRT ortogonal é paralelamente fechado, o \Cref{thm:6.3.10} também é um caso particular do \Cref{thm:6.4.8}; na formalização, porém, ele é demonstrado diretamente, como acima. Mais geralmente, um SRT linear à esquerda cujos pares críticos são todos triviais (\(u = v\)), dito {\em fracamente ortogonal}, é paralelamente fechado, pois \(\parared{}{}\) é reflexiva, e portanto confluente.
 	\end{remark}

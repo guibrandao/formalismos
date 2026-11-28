@@ -4,7 +4,7 @@ begin
 
 section \<open>Orderings\<close>
 
-text\<open>An ordering is just a binary relation with some extra properties. We write
+text \<open>An ordering is just a binary relation with some extra properties. We write
   \<open>a \<succ>\<^sub>r b\<close> for \<open>(a, b) \<in> r\<close>, read ``\<open>a\<close> is greater than \<open>b\<close> in \<open>r\<close>''.\<close>
 
 abbreviation succ :: "'a \<Rightarrow> 'a rel \<Rightarrow> 'a \<Rightarrow> bool" (\<open>(_/ \<succ>\<^sub>_ _)\<close> [51, 0, 51] 50) where
@@ -12,7 +12,7 @@ abbreviation succ :: "'a \<Rightarrow> 'a rel \<Rightarrow> 'a \<Rightarrow> boo
 
 subsection \<open>Partial and total orderings\<close>
 
-text\<open>Definition 2.3.1. We use HOL's \<open>irrefl\<close>, \<open>trans\<close>, \<open>refl\<close>, \<open>antisym\<close> and \<open>total\<close>.\<close>
+text \<open>Definition 2.3.1. We use HOL's \<open>irrefl\<close>, \<open>trans\<close>, \<open>refl\<close>, \<open>antisym\<close> and \<open>total\<close>.\<close>
 
 definition partial_ordering :: "'a rel \<Rightarrow> bool" where
   "partial_ordering r \<equiv> irrefl r \<and> trans r"
@@ -42,16 +42,17 @@ lemma total_ordering_imp_partial_ordering:
 
 subsection \<open>Orderings as abstract reduction systems\<close>
 
-text\<open>Every relation \<open>r\<close> is an ARS whose reduction \<open>\<^bold>\<rightarrow>\<close> is \<open>r\<close> itself. So a partial
-  ordering is an ARS whose reduction relation is irreflexive and transitive.\<close>
+text \<open>Every relation \<open>r\<close> is an ARS whose reduction \<open>\<^bold>\<rightarrow>\<close> is \<open>r\<close> itself. So a partial
+  ordering is an ARS whose reduction relation is irreflexive and transitive.
 
-text\<open>Well-foundedness of \<open>r\<close> is the notion \<open>my_wf\<close> of the corresponding ARS:
+  Well-foundedness of \<open>r\<close> is the notion \<open>my_wf\<close> of the corresponding ARS:
   there is no infinite descending chain \<open>a\<^sub>0 \<succ>\<^bsub>r\<^esub> a\<^sub>1 \<succ>\<^bsub>r\<^esub> a\<^sub>2 \<succ>\<^bsub>r\<^esub> \<dots>\<close>.\<close>
 
 definition well_founded :: "'a rel \<Rightarrow> bool" where
   "well_founded r \<equiv> ARS.my_wf r"
 
-lemma well_founded_iff_wf: "well_founded r \<longleftrightarrow> wf (r\<inverse>)"
+lemma well_founded_iff_wf:
+  "well_founded r \<longleftrightarrow> wf (r\<inverse>)"
 proof -
   interpret ARS r .
   show ?thesis
@@ -60,127 +61,119 @@ qed
 
 subsection \<open>Quasi-orderings and reflexive partial orderings\<close>
 
-text\<open>Definition 2.3.2 (1)\<close>
+text \<open>Definition 2.3.2.\<close>
 
 definition quasi_ordering :: "'a rel \<Rightarrow> bool" where
   "quasi_ordering r \<equiv> refl r \<and> trans r"
 
-text\<open>Definition 2.3.2 (2)\<close>
-
 definition reflexive_partial_ordering :: "'a rel \<Rightarrow> bool" where
   "reflexive_partial_ordering r \<equiv> quasi_ordering r \<and> antisym r"
 
-text\<open>Lemma 2.3.4\<close>
+text \<open>Lemma 2.3.4.\<close>
 
 lemma refl_cl_of_partial_ordering_is_reflexive_partial_ordering:
   assumes "partial_ordering r"
   shows "reflexive_partial_ordering (r\<^sup>=)"
 proof -
-  have irr_r: "irrefl r" and trans_r: "trans r"
-    using assms unfolding partial_ordering_def by simp_all
-  have refl: "refl (r\<^sup>=)"
+  from assms have irr: "irrefl r" and tr: "trans r"
+    unfolding partial_ordering_def by simp_all
+  have "refl (r\<^sup>=)"
     by (rule refl_reflcl)
-  have trans: "trans (r\<^sup>=)"
-    using trans_r unfolding trans_def by blast
-  have antisym: "antisym (r\<^sup>=)"
-    using irr_r trans_r unfolding antisym_def irrefl_def trans_def by blast
-  show ?thesis
-    unfolding reflexive_partial_ordering_def quasi_ordering_def
-    using refl trans antisym by simp
+  moreover have "trans (r\<^sup>=)"
+    using tr unfolding trans_def by blast
+  moreover have "antisym (r\<^sup>=)"
+    using irr tr unfolding antisym_def irrefl_def trans_def by blast
+  ultimately show ?thesis
+    unfolding reflexive_partial_ordering_def quasi_ordering_def by simp
 qed
 
 lemma strict_part_of_reflexive_partial_ordering_is_partial_ordering:
   assumes "reflexive_partial_ordering r"
   shows "partial_ordering (r - Id)"
 proof -
-  have trans_r: "trans r" and antisym_r: "antisym r"
-    using assms unfolding reflexive_partial_ordering_def quasi_ordering_def by simp_all
-  have irr: "irrefl (r - Id)"
-    unfolding irrefl_def by auto
-  have trans: "trans (r - Id)"
-    using trans_r antisym_r unfolding trans_def antisym_def by blast
-  show ?thesis
-    unfolding partial_ordering_def using irr trans by simp
+  from assms have tr: "trans r" and anti: "antisym r"
+    unfolding reflexive_partial_ordering_def quasi_ordering_def by simp_all
+  have "irrefl (r - Id)"
+    unfolding irrefl_def by simp
+  moreover have "trans (r - Id)"
+    using tr anti unfolding trans_def antisym_def by blast
+  ultimately show ?thesis
+    unfolding partial_ordering_def by simp
 qed
 
 lemma strict_part_of_quasi_ordering_is_partial_ordering:
   assumes "quasi_ordering r"
   shows "partial_ordering (r - r\<inverse>)"
 proof -
-  have refl_r: "refl r" and trans_r: "trans r"
-    using assms unfolding quasi_ordering_def by simp_all
-  have irr: "irrefl (r - r\<inverse>)"
-    unfolding irrefl_def by auto
-  have trans: "trans (r - r\<inverse>)"
-    using trans_r unfolding trans_def by blast
-  show ?thesis
-    unfolding partial_ordering_def using irr trans by simp
+  from assms have tr: "trans r"
+    unfolding quasi_ordering_def by simp
+  have "irrefl (r - r\<inverse>)"
+    unfolding irrefl_def by simp
+  moreover have "trans (r - r\<inverse>)"
+    using tr unfolding trans_def by blast
+  ultimately show ?thesis
+    unfolding partial_ordering_def by simp
 qed
 
 subsection \<open>Lexicographic ordering\<close>
 
-text\<open>\<open>(a, b)\<close> is greater than \<open>(c, d)\<close> if \<open>a \<succ>\<^sub>r c\<close>, or \<open>a = c\<close> and \<open>b \<succ>\<^sub>s d\<close>.\<close>
+text \<open>\<open>(a, b)\<close> is greater than \<open>(c, d)\<close> if \<open>a \<succ>\<^sub>r c\<close>, or \<open>a = c\<close> and \<open>b \<succ>\<^sub>s d\<close>.\<close>
 
 definition lex_prod :: "'a rel \<Rightarrow> 'b rel \<Rightarrow> ('a \<times> 'b) rel" where
   "lex_prod r s \<equiv> {((a, b), (c, d)). a \<succ>\<^sub>r c \<or> (a = c \<and> b \<succ>\<^sub>s d)}"
 
+lemma lex_prod_iff [simp]:
+  "((a, b), (c, d)) \<in> lex_prod r s \<longleftrightarrow> a \<succ>\<^sub>r c \<or> (a = c \<and> b \<succ>\<^sub>s d)"
+  unfolding lex_prod_def by simp
+
 lemma partial_ordering_lex_prod:
-  assumes "partial_ordering r" and "partial_ordering s"
+  assumes po_r: "partial_ordering r" and po_s: "partial_ordering s"
   shows "partial_ordering (lex_prod r s)"
 proof -
-  have trans_r: "trans r" and trans_s: "trans s"
-    using assms unfolding partial_ordering_def by auto
-  have irr: "irrefl (lex_prod r s)"
-    using assms unfolding partial_ordering_def irrefl_def lex_prod_def by auto
-  have trans: "trans (lex_prod r s)"
+  have "irrefl (lex_prod r s)"
+    using succ_irrefl[OF po_r] succ_irrefl[OF po_s] unfolding irrefl_def by auto
+  moreover have "trans (lex_prod r s)"
   proof (rule transI)
     fix x y z
-    assume "(x, y) \<in> lex_prod r s" "(y, z) \<in> lex_prod r s"
-    then obtain a b c d e f where x: "x = (a, b)" and "y = (c, d)" and z: "z = (e, f)"
-      and 1: "a \<succ>\<^sub>r c \<or> (a = c \<and> b \<succ>\<^sub>s d)"
-      and 2: "c \<succ>\<^sub>r e \<or> (c = e \<and> d  \<succ>\<^sub>s f)"
-      unfolding lex_prod_def by auto
-    from 1 2 show "(x, z) \<in> lex_prod r s"
-    proof (elim disjE)
-      assume "a \<succ>\<^sub>r c" "c  \<succ>\<^sub>r e"
-      with trans_r have "a  \<succ>\<^sub>r e" unfolding trans_def by blast
-      thus ?thesis unfolding lex_prod_def x z by auto
+    assume xy: "(x, y) \<in> lex_prod r s" and yz: "(y, z) \<in> lex_prod r s"
+    obtain a b c d e f where [simp]: "x = (a, b)" "y = (c, d)" "z = (e, f)"
+      by (cases x; cases y; cases z)
+    from xy yz consider
+        "a \<succ>\<^sub>r c" "c \<succ>\<^sub>r e"
+      | "a \<succ>\<^sub>r c" "c = e"
+      | "a = c" "c \<succ>\<^sub>r e"
+      | "a = c" "b \<succ>\<^sub>s d" "c = e" "d \<succ>\<^sub>s f"
+      by auto
+    then show "(x, z) \<in> lex_prod r s"
+    proof cases
+      case 1
+      from succ_trans[OF po_r 1] show ?thesis by simp
     next
-      assume "a  \<succ>\<^sub>r c" "c = e \<and> d  \<succ>\<^sub>s f"
-      hence "a  \<succ>\<^sub>r e" by simp
-      thus ?thesis unfolding lex_prod_def x z by auto
-    next
-      assume "a = c \<and> b  \<succ>\<^sub>s d" "c  \<succ>\<^sub>r e"
-      hence "a  \<succ>\<^sub>r e" by simp
-      thus ?thesis unfolding lex_prod_def x z by auto
-    next
-      assume "a = c \<and> b  \<succ>\<^sub>s d" "c = e \<and> d  \<succ>\<^sub>s f"
-      hence "a = e" and "b  \<succ>\<^sub>s d" "d  \<succ>\<^sub>s f" by auto
-      with trans_s have "b  \<succ>\<^sub>s f" unfolding trans_def by blast
-      with \<open>a = e\<close> show ?thesis unfolding lex_prod_def x z by auto
-    qed
+      case 4
+      with succ_trans[OF po_s \<open>b \<succ>\<^sub>s d\<close> \<open>d \<succ>\<^sub>s f\<close>] show ?thesis by simp
+    qed simp_all
   qed
-  show ?thesis
-    unfolding partial_ordering_def using irr trans by simp
+  ultimately show ?thesis
+    unfolding partial_ordering_def by simp
 qed
 
 lemma total_lex_prod:
-  assumes "total r" and "total s"
+  assumes tot_r: "total r" and tot_s: "total s"
   shows "total (lex_prod r s)"
-proof (unfold total_on_def, intro ballI impI)
+  unfolding total_on_def
+proof (intro ballI impI)
   fix x y :: "'a \<times> 'b"
   assume "x \<noteq> y"
-  obtain a b c d where x: "x = (a, b)" and y: "y = (c, d)" by fastforce
-  have "a \<noteq> c \<or> (a = c \<and> b \<noteq> d)" using \<open>x \<noteq> y\<close> x y by auto
-  thus "(x, y) \<in> lex_prod r s \<or> (y, x) \<in> lex_prod r s"
-  proof
-    assume "a \<noteq> c"
-    hence "a  \<succ>\<^sub>r c \<or> c \<succ>\<^sub>r a" using assms(1) unfolding total_on_def by auto
-    thus ?thesis unfolding lex_prod_def x y by auto
+  obtain a b c d where [simp]: "x = (a, b)" "y = (c, d)"
+    by (cases x; cases y)
+  show "(x, y) \<in> lex_prod r s \<or> (y, x) \<in> lex_prod r s"
+  proof (cases "a = c")
+    case True
+    with \<open>x \<noteq> y\<close> have "b \<noteq> d" by simp
+    with tot_s True show ?thesis unfolding total_on_def by auto
   next
-    assume "a = c \<and> b \<noteq> d"
-    hence "b  \<succ>\<^sub>s d \<or> d  \<succ>\<^sub>s b" using assms(2) unfolding total_on_def by auto
-    thus ?thesis unfolding lex_prod_def x y using \<open>a = c \<and> b \<noteq> d\<close> by auto
+    case False
+    with tot_r show ?thesis unfolding total_on_def by auto
   qed
 qed
 

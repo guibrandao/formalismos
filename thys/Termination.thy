@@ -10,13 +10,20 @@ text \<open>Baader \& Nipkow, Chapter 5. This theory covers the decidable case o
 
 subsection \<open>Subterms\<close>
 
-text \<open>\<open>s \<unrhd> t\<close>: \<open>t\<close> is a subterm of \<open>s\<close>; \<open>s \<rhd> t\<close>: \<open>t\<close> is a proper subterm of \<open>s\<close>.\<close>
+text \<open>\<open>s \<unrhd> t\<close> (or \<open>t \<unlhd> s\<close>): \<open>t\<close> is a subterm of \<open>s\<close>;
+  \<open>s \<rhd> t\<close> (or \<open>t \<lhd> s\<close>): \<open>t\<close> is a proper subterm of \<open>s\<close>.\<close>
 
 definition supteq :: "('f, 'v) term \<Rightarrow> ('f, 'v) term \<Rightarrow> bool" (infix \<open>\<unrhd>\<close> 50) where
   "s \<unrhd> t \<longleftrightarrow> (\<exists>p \<in> poss s. s |_ p = t)"
 
 definition supt :: "('f, 'v) term \<Rightarrow> ('f, 'v) term \<Rightarrow> bool" (infix \<open>\<rhd>\<close> 50) where
   "s \<rhd> t \<longleftrightarrow> (\<exists>p \<in> poss s. p \<noteq> [] \<and> s |_ p = t)"
+
+abbreviation subteq :: "('f, 'v) term \<Rightarrow> ('f, 'v) term \<Rightarrow> bool" (infix \<open>\<unlhd>\<close> 50) where
+  "t \<unlhd> s \<equiv> s \<unrhd> t"
+
+abbreviation subt :: "('f, 'v) term \<Rightarrow> ('f, 'v) term \<Rightarrow> bool" (infix \<open>\<lhd>\<close> 50) where
+  "t \<lhd> s \<equiv> s \<rhd> t"
 
 lemma supteq_refl [simp]: "s \<unrhd> s"
   unfolding supteq_def by (auto intro: bexI[of _ "[]"])
@@ -94,26 +101,77 @@ lemma supteq_Var_vars: "x \<in> vars s \<Longrightarrow> s \<unrhd> Var x"
 subsection \<open>Termination of a single element\<close>
 
 text \<open>An element \<open>a\<close> terminates w.r.t.\ \<open>r\<close> if there is no infinite reduction
-  \<open>a \<rightarrow> a\<^sub>1 \<rightarrow> a\<^sub>2 \<rightarrow> \<dots>\<close>. We define it as membership in the accessible part of \<open>r\<inverse>\<close>,
-  which gives an induction principle for free, and prove the chain characterization.\<close>
+  \<open>a = a\<^sub>0 \<rightarrow> a\<^sub>1 \<rightarrow> a\<^sub>2 \<rightarrow> \<dots>\<close> starting from \<open>a\<close>. This coincides with membership in the
+  accessible part of \<open>r\<inverse>\<close>, which provides well-founded induction along reductions.\<close>
 
 definition terminating_from :: "'a rel \<Rightarrow> 'a \<Rightarrow> bool" where
+  "terminating_from r a \<longleftrightarrow> (\<nexists>f. f 0 = a \<and> (\<forall>n. (f n, f (Suc n)) \<in> r))"
+
+lemma is_terminating_iff_terminating_from:
+  "ARS.is_terminating r \<longleftrightarrow> (\<forall>a. terminating_from r a)"
+  unfolding ARS.is_terminating_def terminating_from_def by auto
+
+lemma is_terminating_iff_wf: "ARS.is_terminating r \<longleftrightarrow> wf (r\<inverse>)"
+proof -
+  interpret ARS r .
+  show ?thesis unfolding wf_terminating_equiv[symmetric] my_wf_eq ..
+qed
+
+lemma terminating_from_iff_acc:
   "terminating_from r a \<longleftrightarrow> a \<in> Wellfounded.acc (r\<inverse>)"
+proof
+  assume no_chain: "terminating_from r a"
+  show "a \<in> Wellfounded.acc (r\<inverse>)"
+  proof (rule ccontr)
+    assume a: "a \<notin> Wellfounded.acc (r\<inverse>)"
+    have "\<exists>f. \<forall>n. (f n \<notin> Wellfounded.acc (r\<inverse>) \<and> (n = 0 \<longrightarrow> f n = a)) \<and> (f n, f (Suc n)) \<in> r"
+    proof (rule dependent_nat_choice)
+      show "\<exists>x. x \<notin> Wellfounded.acc (r\<inverse>) \<and> (0 = (0 :: nat) \<longrightarrow> x = a)"
+        using a by blast
+    next
+      fix x and n :: nat
+      assume "x \<notin> Wellfounded.acc (r\<inverse>) \<and> (n = 0 \<longrightarrow> x = a)"
+      then obtain y where "(x, y) \<in> r" and "y \<notin> Wellfounded.acc (r\<inverse>)"
+        by (blast intro: accI)
+      then show "\<exists>y. (y \<notin> Wellfounded.acc (r\<inverse>) \<and> (Suc n = 0 \<longrightarrow> y = a)) \<and> (x, y) \<in> r"
+        by blast
+    qed
+    with no_chain show False
+      unfolding terminating_from_def by blast
+  qed
+next
+  assume "a \<in> Wellfounded.acc (r\<inverse>)"
+  then show "terminating_from r a"
+  proof (induct a rule: acc.induct)
+    case (accI x)
+    show ?case
+      unfolding terminating_from_def
+    proof
+      assume "\<exists>f. f 0 = x \<and> (\<forall>n. (f n, f (Suc n)) \<in> r)"
+      then obtain f where "f 0 = x" and f: "\<forall>n. (f n, f (Suc n)) \<in> r" by blast
+      then have "(f 1, x) \<in> r\<inverse>" by (metis One_nat_def converseI)
+      moreover have "\<exists>g. g 0 = f 1 \<and> (\<forall>n. (g n, g (Suc n)) \<in> r)"
+        using f by (intro exI[of _ "\<lambda>n. f (Suc n)"]) simp
+      ultimately show False
+        using accI.hyps(2) unfolding terminating_from_def by blast
+    qed
+  qed
+qed
 
 lemma terminating_from_induct [consumes 1, case_names less]:
   assumes "terminating_from r a"
     and "\<And>x. terminating_from r x \<Longrightarrow> (\<And>y. (x, y) \<in> r \<Longrightarrow> P y) \<Longrightarrow> P x"
   shows "P a"
-  using assms(1) unfolding terminating_from_def
+  using assms(1) unfolding terminating_from_iff_acc
 proof (induct a rule: acc.induct)
   case (accI x)
   have "terminating_from r x"
-    unfolding terminating_from_def using accI.hyps(1) by (rule Wellfounded.accI)
+    unfolding terminating_from_iff_acc using accI.hyps(1) by (rule Wellfounded.accI)
   then show ?case using assms(2) accI.hyps(2) by blast
 qed
 
 lemma terminating_from_step: "terminating_from r a \<Longrightarrow> (a, b) \<in> r \<Longrightarrow> terminating_from r b"
-  unfolding terminating_from_def by (blast intro: acc_downward)
+  unfolding terminating_from_iff_acc by (blast intro: acc_downward)
 
 lemma terminating_from_rtrancl:
   assumes "terminating_from r a" and "(a, b) \<in> r\<^sup>*"
@@ -123,66 +181,15 @@ lemma terminating_from_rtrancl:
 lemma not_terminating_from_step:
   assumes "\<not> terminating_from r a"
   obtains b where "(a, b) \<in> r" and "\<not> terminating_from r b"
-  using assms unfolding terminating_from_def by (blast intro: accI)
-
-lemma terminating_from_iff_no_chain:
-  "terminating_from r a \<longleftrightarrow> \<not> (\<exists>f. f 0 = a \<and> (\<forall>n. (f n, f (Suc n)) \<in> r))"
-proof
-  assume "terminating_from r a"
-  then show "\<not> (\<exists>f. f 0 = a \<and> (\<forall>n. (f n, f (Suc n)) \<in> r))"
-  proof (induct rule: terminating_from_induct)
-    case (less x)
-    show ?case
-    proof
-      assume "\<exists>f. f 0 = x \<and> (\<forall>n. (f n, f (Suc n)) \<in> r)"
-      then obtain f where "f 0 = x" and f: "\<forall>n. (f n, f (Suc n)) \<in> r" by blast
-      then have "(x, f 1) \<in> r" by (metis One_nat_def)
-      moreover have "\<exists>g. g 0 = f 1 \<and> (\<forall>n. (g n, g (Suc n)) \<in> r)"
-        using f by (intro exI[of _ "\<lambda>n. f (Suc n)"]) simp
-      ultimately show False using less.hyps by blast
-    qed
-  qed
-next
-  assume no_chain: "\<not> (\<exists>f. f 0 = a \<and> (\<forall>n. (f n, f (Suc n)) \<in> r))"
-  show "terminating_from r a"
-  proof (rule ccontr)
-    assume a: "\<not> terminating_from r a"
-    have "\<exists>f. \<forall>n. (\<not> terminating_from r (f n) \<and> (n = 0 \<longrightarrow> f n = a)) \<and> (f n, f (Suc n)) \<in> r"
-    proof (rule dependent_nat_choice)
-      show "\<exists>x. \<not> terminating_from r x \<and> (0 = (0::nat) \<longrightarrow> x = a)" using a by blast
-    next
-      fix x and n :: nat
-      assume "\<not> terminating_from r x \<and> (n = 0 \<longrightarrow> x = a)"
-      then obtain y where "(x, y) \<in> r" "\<not> terminating_from r y"
-        by (blast elim: not_terminating_from_step)
-      then show "\<exists>y. (\<not> terminating_from r y \<and> (Suc n = 0 \<longrightarrow> y = a)) \<and> (x, y) \<in> r"
-        by blast
-    qed
-    with no_chain show False by blast
-  qed
-qed
-
-text \<open>A relation is terminating iff every element terminates.\<close>
-
-lemma is_terminating_iff_terminating_from:
-  "ARS.is_terminating r \<longleftrightarrow> (\<forall>a. terminating_from r a)"
-proof -
-  interpret ARS r .
-  show ?thesis
-    unfolding wf_terminating_equiv[symmetric] my_wf_eq terminating_from_def
-    by (simp add: wf_iff_acc)
-qed
-
-lemma is_terminating_iff_wf: "ARS.is_terminating r \<longleftrightarrow> wf (r\<inverse>)"
-proof -
-  interpret ARS r .
-  show ?thesis unfolding wf_terminating_equiv[symmetric] my_wf_eq ..
-qed
+  using assms unfolding terminating_from_iff_acc by (blast intro: accI)
 
 lemma chain_trancl:
   assumes "\<forall>n. (f n, f (Suc n)) \<in> r"
   shows "(f 0, f (Suc n)) \<in> r\<^sup>+"
   by (induct n) (use assms in \<open>auto intro: trancl_into_trancl\<close>)
+
+abbreviation terminating_trs :: "('f, 'v) term rel \<Rightarrow> bool" where
+  "terminating_trs R \<equiv> ARS.is_terminating (rstep R)"
 
 subsection \<open>Termination and argument steps\<close>
 
@@ -198,12 +205,12 @@ lemma terminating_from_arg_step:
   using assms
 proof (induct ss)
   case Nil
-  show ?case unfolding terminating_from_def by (rule accI) (auto simp: arg_step_def)
+  show ?case unfolding terminating_from_iff_acc by (rule accI) (auto simp: arg_step_def)
 next
   case (Cons s ss)
   then have "s \<in> Wellfounded.acc (r\<inverse>)" and "ss \<in> Wellfounded.acc ((arg_step r)\<inverse>)"
-    by (auto simp: terminating_from_def)
-  then show ?case unfolding terminating_from_def
+    by (auto simp: terminating_from_iff_acc)
+  then show ?case unfolding terminating_from_iff_acc
   proof (induct s arbitrary: ss rule: acc.induct)
     case (accI s)
     note outer = accI.hyps(2)
@@ -312,7 +319,7 @@ lemma right_ground_subset: "right_ground R \<Longrightarrow> S \<subseteq> R \<L
 text \<open>The direction (1) \<open>\<Rightarrow>\<close> (2) of Lemma 5.1.8, by induction on the size of \<open>R\<close>.\<close>
 
 lemma right_ground_nonterminating_imp:
-  assumes "finite R" and "right_ground R" and "\<not> ARS.is_terminating (rstep R)"
+  assumes "finite R" and "right_ground R" and "\<not> terminating_trs R"
   shows "\<exists>(l, r) \<in> R. \<exists>t. (r, t) \<in> (rstep R)\<^sup>+ \<and> t \<unrhd> r"
   using assms
 proof (induct R rule: finite_psubset_induct)
@@ -323,14 +330,14 @@ proof (induct R rule: finite_psubset_induct)
     using nonterminating_rhs_instance by blast
   moreover have gr: "ground r" using psubset.prems(1) lr by (auto simp: right_ground_def)
   ultimately obtain g where g0: "g 0 = r" and g: "\<forall>n. (g n, g (Suc n)) \<in> rstep R"
-    by (auto simp: terminating_from_iff_no_chain)
+    by (auto simp: terminating_from_def)
   let ?R' = "R - {(l, r)}"
   show ?case
   proof (cases "\<forall>n. (g n, g (Suc n)) \<in> rstep ?R'")
     case True
     \<comment> \<open>Case a: the rule \<open>l \<rightarrow> r\<close> is not used; apply the induction hypothesis to \<open>R - {l \<rightarrow> r}\<close>.\<close>
-    then have nt: "\<not> ARS.is_terminating (rstep ?R')"
-      by (auto simp: is_terminating_iff_terminating_from terminating_from_iff_no_chain)
+    then have nt: "\<not> terminating_trs ?R'"
+      by (auto simp: is_terminating_iff_terminating_from terminating_from_def)
     have sub: "?R' \<subset> R" using lr by blast
     obtain l' r' t where "(l', r') \<in> ?R'" "(r', t) \<in> (rstep ?R')\<^sup>+" "t \<unrhd> r'"
       using psubset.hyps(2)[OF sub right_ground_subset[OF psubset.prems(1) Diff_subset[of R "{(l, r)}"]] nt]
@@ -358,9 +365,9 @@ text \<open>If \<open>r \<rightarrow>\<^sup>+ t\<close> and \<open>t\<close> con
 
 lemma trancl_supteq_imp_nonterminating:
   assumes "(r, t) \<in> (rstep R)\<^sup>+" and "t \<unrhd> r"
-  shows "\<not> ARS.is_terminating (rstep R)"
+  shows "\<not> terminating_trs R"
 proof
-  assume "ARS.is_terminating (rstep R)"
+  assume "terminating_trs R"
   then have "wf (((rstep R)\<^sup>+)\<inverse>)"
     by (simp add: is_terminating_iff_wf trancl_converse[symmetric] wf_trancl)
   moreover have "r \<in> {u. u \<unrhd> r}" by simp
@@ -380,10 +387,15 @@ qed
 
 text \<open>Lemma 5.1.8.\<close>
 
+context TRS
+begin
+
 lemma right_ground_nonterminating_iff:
   assumes "finite R" and "right_ground R"
-  shows "\<not> ARS.is_terminating (rstep R) \<longleftrightarrow> (\<exists>(l, r) \<in> R. \<exists>t. (r, t) \<in> (rstep R)\<^sup>+ \<and> t \<unrhd> r)"
+  shows "\<not> is_terminating \<longleftrightarrow> (\<exists>(l, r) \<in> R. \<exists>t. r \<rightarrow>\<^sup>+ t \<and> t \<unrhd> r)"
   using right_ground_nonterminating_imp[OF assms] trancl_supteq_imp_nonterminating by blast
+
+end
 
 text \<open>Theorem 5.1.9 (termination of finite right-ground systems is decidable) follows from
   Lemma 5.1.8 by enumerating the reductions starting from the right-hand sides. Statements
@@ -428,21 +440,21 @@ definition rewrite_order :: "('f, 'v) term rel \<Rightarrow> bool" where
 definition reduction_order :: "('f, 'v) term rel \<Rightarrow> bool" where
   "reduction_order r \<longleftrightarrow> rewrite_order r \<and> well_founded r"
 
-lemma rewrite_order_irrefl: "rewrite_order r \<Longrightarrow> (s, s) \<notin> r"
+lemma rewrite_order_irrefl: "rewrite_order r \<Longrightarrow> \<not> s \<succ>\<^sub>r s"
   unfolding rewrite_order_def partial_ordering_def irrefl_def by blast
 
-lemma rewrite_order_trans: "rewrite_order r \<Longrightarrow> (s, t) \<in> r \<Longrightarrow> (t, u) \<in> r \<Longrightarrow> (s, u) \<in> r"
+lemma rewrite_order_trans: "rewrite_order r \<Longrightarrow> s \<succ>\<^sub>r t \<Longrightarrow> t \<succ>\<^sub>r u \<Longrightarrow> s \<succ>\<^sub>r u"
   unfolding rewrite_order_def partial_ordering_def by (blast dest: transD)
 
-lemma rewrite_order_subst: "rewrite_order r \<Longrightarrow> (s, t) \<in> r \<Longrightarrow> (\<sigma> \<cdot> s, \<sigma> \<cdot> t) \<in> r"
+lemma rewrite_order_subst: "rewrite_order r \<Longrightarrow> s \<succ>\<^sub>r t \<Longrightarrow> \<sigma> \<cdot> s \<succ>\<^sub>r \<sigma> \<cdot> t"
   unfolding rewrite_order_def rewrite_relation_def by (blast dest: closed_substD)
 
 lemma rewrite_order_ops:
-  "rewrite_order r \<Longrightarrow> (s, t) \<in> r \<Longrightarrow> (Fun f (us @ s # vs), Fun f (us @ t # vs)) \<in> r"
+  "rewrite_order r \<Longrightarrow> s \<succ>\<^sub>r t \<Longrightarrow> Fun f (us @ s # vs) \<succ>\<^sub>r Fun f (us @ t # vs)"
   unfolding rewrite_order_def rewrite_relation_def by (blast dest: compatible_opsD)
 
 lemma rewrite_order_ctxt:
-  "rewrite_order r \<Longrightarrow> (s, t) \<in> r \<Longrightarrow> p \<in> poss u \<Longrightarrow> (u\<lbrakk>p \<leftarrow> s\<rbrakk>, u\<lbrakk>p \<leftarrow> t\<rbrakk>) \<in> r"
+  "rewrite_order r \<Longrightarrow> s \<succ>\<^sub>r t \<Longrightarrow> p \<in> poss u \<Longrightarrow> u\<lbrakk>p \<leftarrow> s\<rbrakk> \<succ>\<^sub>r u\<lbrakk>p \<leftarrow> t\<rbrakk>"
   unfolding rewrite_order_def rewrite_relation_def compatible_ops_iff_ctxt
   by (blast dest: compatible_ctxtD)
 
@@ -452,14 +464,14 @@ lemma reduction_order_rewrite_order: "reduction_order r \<Longrightarrow> rewrit
 lemma reduction_order_wf: "reduction_order r \<Longrightarrow> wf (r\<inverse>)"
   unfolding reduction_order_def by (simp add: well_founded_iff_wf)
 
-text \<open>Theorem 5.2.3: a term rewriting system terminates iff some reduction order contains
-  it. For the direction from right to left, \<open>\<rightarrow>\<^sub>R\<close> is the least rewrite relation containing
-  \<open>R\<close> (Exercise 4.5, \<open>rstep_least\<close>), so it is contained in the reduction order.\<close>
+text \<open>Theorem 5.2.3: a term rewriting system terminates iff some reduction order orients all
+  its rules. For the direction from right to left, \<open>\<rightarrow>\<^sub>R\<close> is the least rewrite relation
+  containing \<open>R\<close> (Exercise 4.5, \<open>rstep_least\<close>), so it is contained in the reduction order.\<close>
 
-theorem terminating_iff_reduction_order:
-  "ARS.is_terminating (rstep R) \<longleftrightarrow> (\<exists>r. reduction_order r \<and> R \<subseteq> r)"
+lemma terminating_trs_iff_reduction_order:
+  "terminating_trs R \<longleftrightarrow> (\<exists>ord. reduction_order ord \<and> R \<subseteq> ord)"
 proof
-  assume "ARS.is_terminating (rstep R)"
+  assume "terminating_trs R"
   then have wf: "wf (((rstep R)\<^sup>+)\<inverse>)"
     by (simp add: is_terminating_iff_wf trancl_converse[symmetric] wf_trancl)
   have "reduction_order ((rstep R)\<^sup>+)"
@@ -474,22 +486,31 @@ proof
       using wf by (simp add: well_founded_iff_wf)
   qed
   moreover have "R \<subseteq> (rstep R)\<^sup>+" using subset_rstep[of R] r_into_trancl' by blast
-  ultimately show "\<exists>r. reduction_order r \<and> R \<subseteq> r" by blast
+  ultimately show "\<exists>ord. reduction_order ord \<and> R \<subseteq> ord" by blast
 next
-  assume "\<exists>r. reduction_order r \<and> R \<subseteq> r"
-  then obtain r where red: "reduction_order r" and R: "R \<subseteq> r" by blast
-  have "rstep R \<subseteq> r"
+  assume "\<exists>ord. reduction_order ord \<and> R \<subseteq> ord"
+  then obtain ord where red: "reduction_order ord" and R: "R \<subseteq> ord" by blast
+  have "rstep R \<subseteq> ord"
     using R red by (intro rstep_least) (auto simp: reduction_order_def rewrite_order_def)
-  then show "ARS.is_terminating (rstep R)"
+  then show "terminating_trs R"
     using reduction_order_wf[OF red]
     by (simp add: is_terminating_iff_wf) (meson converse_mono wf_subset)
 qed
+
+context TRS
+begin
+
+theorem terminating_iff_reduction_order:
+  "is_terminating \<longleftrightarrow> (\<exists>ord. reduction_order ord \<and> (\<forall>(l, r) \<in> R. l \<succ>\<^sub>ord r))"
+  using terminating_trs_iff_reduction_order[of R] by auto
+
+end
 
 text \<open>A reduction order is total on ground terms if any two distinct ground terms are
   comparable.\<close>
 
 definition total_on_ground :: "('f, 'v) term rel \<Rightarrow> bool" where
-  "total_on_ground r \<longleftrightarrow> (\<forall>s t. ground s \<longrightarrow> ground t \<longrightarrow> s \<noteq> t \<longrightarrow> (s, t) \<in> r \<or> (t, s) \<in> r)"
+  "total_on_ground r \<longleftrightarrow> (\<forall>s t. ground s \<longrightarrow> ground t \<longrightarrow> s \<noteq> t \<longrightarrow> s \<succ>\<^sub>r t \<or> t \<succ>\<^sub>r s)"
 
 subsubsection \<open>Example 5.2.2: the size order\<close>
 
@@ -497,7 +518,7 @@ text \<open>Comparing terms by size gives a well-founded order compatible with \
   which is not closed under substitutions, hence not a reduction order.\<close>
 
 definition size_order :: "('f, 'v) term rel" where
-  "size_order = {(s, t). term_size t < term_size s}"
+  "size_order = {(s, t). term_size s > term_size t}"
 
 lemma wf_size_order: "well_founded size_order"
   unfolding well_founded_iff_wf size_order_def
@@ -514,8 +535,8 @@ proof
   let ?s = "Fun f [Fun f [Var x, Var x], Var y]" and ?t = "Fun f [Var y, Var y]"
   let ?\<sigma> = "Var(y := Fun f [Var x, Var x])"
   assume "closed_subst (size_order :: ('f, 'v) term rel)"
-  moreover have "(?s, ?t) \<in> size_order" by (simp add: size_order_def)
-  ultimately have "(?\<sigma> \<cdot> ?s, ?\<sigma> \<cdot> ?t) \<in> size_order" by (rule closed_substD)
+  moreover have "?s \<succ>\<^sub>size_order ?t" by (simp add: size_order_def)
+  ultimately have "?\<sigma> \<cdot> ?s \<succ>\<^sub>size_order ?\<sigma> \<cdot> ?t" by (rule closed_substD)
   moreover have "?\<sigma> \<cdot> ?s = ?\<sigma> \<cdot> ?t" using assms by simp
   ultimately show False by (simp add: size_order_def)
 qed

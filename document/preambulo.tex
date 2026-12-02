@@ -73,8 +73,10 @@
 \newcommand{\convE}[1]{\mathrel{\stackrel{*}{\leftrightarrow}_{#1}}}
 % terminação
 \newcommand{\supt}{\mathrel{\vartriangleright}}
+\newcommand{\subt}{\mathrel{\vartriangleleft}}
 \newcommand{\supteq}{\mathrel{\trianglerighteq}}
 \newcommand{\emb}{\mathrel{\trianglerighteq_{\mathit{emb}}}}
+\newcommand{\emble}{\mathrel{\trianglelefteq_{\mathit{emb}}}}
 \newcommand{\lpo}{\mathrel{>_{\mathit{lpo}}}}
 \newcommand{\kbo}{\mathrel{>_{\mathit{kbo}}}}
 
@@ -100,6 +102,7 @@
 %-----------------------THEOREMS----------------------------------------
 \theoremstyle{definition}
 \newtheorem{definition}{Definição}[section]
+\newtheorem{example}[definition]{Exemplo}
 \newtheorem*{remark}{Observação}
 \theoremstyle{plain}
 \newtheorem{proposition}[definition]{Proposição}
@@ -115,6 +118,8 @@
 \Crefname{figure}{Figura}{Figuras}
 \crefname{definition}{definição}{definições}
 \Crefname{definition}{Definição}{Definições}
+\crefname{example}{exemplo}{exemplos}
+\Crefname{example}{Exemplo}{Exemplos}
 \crefname{remark}{observação}{observações}
 \Crefname{remark}{Observação}{Observações}
 \crefname{proposition}{proposição}{proposições}

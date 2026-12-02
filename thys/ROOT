@@ -1,5 +1,5 @@
 session Formalismos = HOL +
-  options [document = pdf, document_output = "output"]
+  options [document = false]
   sessions
     "HOL-Library"
   theories
@@ -14,13 +14,11 @@ session Formalismos = HOL +
     "Term_Rewriting"
     "Universal_Algebra"
     "Unification"
-    "Confluence"
-    "Parallel_Closed"
     "Termination"
     "Interpretation_Method"
     "Kruskal"
     "Simplification_Orders"
     "LPO"
     "KBO"
-  document_files
-    "root.tex"
+    "Confluence"
+    "Parallel_Closed"

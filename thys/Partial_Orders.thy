@@ -7,7 +7,7 @@ section \<open>Orderings\<close>
 text \<open>An ordering is just a binary relation with some extra properties. We write
   \<open>a \<succ>\<^sub>r b\<close> for \<open>(a, b) \<in> r\<close>, read ``\<open>a\<close> is greater than \<open>b\<close> in \<open>r\<close>''.\<close>
 
-abbreviation succ :: "'a \<Rightarrow> 'a rel \<Rightarrow> 'a \<Rightarrow> bool" (\<open>(_/ \<succ>\<^sub>_ _)\<close> [51, 0, 51] 50) where
+abbreviation succ :: "'a \<Rightarrow> 'a rel \<Rightarrow> 'a \<Rightarrow> bool" (\<open>(_/ \<succ>\<^sub>_ _)\<close> [51, 1000, 51] 50) where
   "a \<succ>\<^sub>r b \<equiv> (a, b) \<in> r"
 
 subsection \<open>Partial and total orderings\<close>

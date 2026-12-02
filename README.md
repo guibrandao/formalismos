@@ -65,10 +65,10 @@ Com o Isabelle2025-2 instalado, abra as teorias no Isabelle/jEdit:
 isabelle jedit -d thys thys/Parallel_Closed.thy
 ```
 
-Para verificar a sessão inteira em lote (desativando a geração de documento do Isabelle, já que `thys/ROOT` declara `document_files "root.tex"` sem `thys/document/root.tex` e o texto em LaTeX é mantido separadamente em `document/`):
+Para verificar a sessão inteira em lote:
 
 ```sh
-isabelle build -o document=false -D thys
+isabelle build -D thys
 ```
 
 ## Como gerar o documento

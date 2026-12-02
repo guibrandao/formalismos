@@ -1,0 +1,357 @@
+%=======================================================================
+\section{Terminação (Cap. 5)}
+\label{sec:terminacao}
+%=======================================================================
+
+	Num SRT terminante e confluente, as formas normais são únicas e o problema da palavra é decidível. A terminação, porém, é indecidível em geral, e o que se faz na prática é exibir uma ordem bem fundada que contenha as regras. Seguimos o Capítulo 5 de~\cite{BN98}: primeiro o caso decidível dos sistemas com lados direitos fechados, depois as ordens de redução, e por fim as duas maneiras de construí-las, o método da interpretação e as ordens de simplificação. A indecidibilidade da terminação (Seção 5.1.1), provada por redução do problema da parada uniforme de máquinas de Turing, e as afirmações de decidibilidade e de complexidade do capítulo não foram formalizadas.
+
+	Escrevemos \(s \supteq t\) se \(t\) é subtermo de \(s\), isto é, \(t = s\termpos{p}\) para algum \(p \in \pos{s}\), e \(s \supt t\) se, além disso, \(p \neq \epsilon\). Dizemos que um elemento \(a\) {\em termina} (em relação a \(\rightarrow\)) se não há sequência infinita \(a \rightarrow a_1 \rightarrow a_2 \rightarrow \cdots\); assim \(\rightarrow\) é terminante sse todo elemento termina.
+
+%-----------------------------------------------------------------------
+\subsection{Um caso decidível}
+%-----------------------------------------------------------------------
+
+	Um SRT \(R\) tem {\em lados direitos fechados} se \(\vars{r} = \emptyset\) para toda regra \(l \rightarrow r \in R\). Nesse caso, uma redução infinita precisa, a partir de algum ponto, repetir um lado direito dentro de si mesmo. O primeiro passo é localizar um lado direito que não termina.
+
+	\begin{lemma}
+		\label{term:rhs}
+		Se algum termo não termina em relação a \(\rightarrow_R\), então existem \(l \rightarrow r \in R\) e \(\sigma\) tais que \(\sigma r\) não termina.
+	\end{lemma}
+	\begin{proof}
+		Por indução em \(t\), que não termina. Se algum argumento de \(t\) não termina, usamos a hipótese de indução. Se \(t = x\), o primeiro passo de uma redução infinita é na raiz, \(x = \sigma l \rightarrow \sigma r\), e \(\sigma r\) não termina. Resta \(t = f(t_1, \ldots, t_n)\) com todos os \(t_i\) terminantes. A relação que reescreve um único argumento de uma lista é terminante sobre listas de termos terminantes (indução no comprimento da lista e, dentro dela, indução bem fundada na cabeça e na cauda). Por indução bem fundada nessa relação: seja \(t \rightarrow u\) o primeiro passo de uma redução infinita. Se ele ocorre na raiz, \(u = \sigma r\) e terminamos. Caso contrário, \(u = f(t_1, \ldots, t_i', \ldots, t_n)\) com \(t_i \rightarrow t_i'\); os argumentos de \(u\) continuam terminantes, e aplicamos a hipótese de indução a \(u\).
+	\end{proof}
+
+	\begin{lemma}[5.1.8; \isa{right_ground_nonterminating_iff}]
+		\label{term:5.1.8}
+		Seja \(R\) um SRT finito com lados direitos fechados. As afirmações são equivalentes:
+		\begin{enumerate}
+			\item \(R\) não termina;
+			\item existem \(l \rightarrow r \in R\) e um termo \(t\) com \(r \rightarrow_R^+ t\) e \(t \supteq r\).
+		\end{enumerate}
+	\end{lemma}
+	\begin{proof}
+		(2 \(\Rightarrow\) 1) Se \(R\) terminasse, \(\leftarrow_R^+\) seria bem fundada, e o conjunto dos termos que contêm \(r\) teria um elemento minimal \(z\). Mas, se \(z\termpos{q} = r\), então \(z = z\subpos{r}{q} \rightarrow_R^+ z\subpos{t}{q}\), e \(z\subpos{t}{q}\) também contém \(r\), contra a minimalidade.
+
+		(1 \(\Rightarrow\) 2) Por indução na cardinalidade de \(R\). Pelo \Cref{term:rhs}, algum \(\sigma r\) não termina, e \(\sigma r = r\), pois \(r\) é fechado. Seja \(r = t_1 \rightarrow_R t_2 \rightarrow_R \cdots\) uma redução infinita.
+		\begin{itemize}
+			\item Se a regra \(l \rightarrow r\) não é usada nela, \(R - \{l \rightarrow r\}\) não termina, e a hipótese de indução dá (2) para esse sistema menor, e portanto para \(R\).
+			\item Se ela é usada no passo \(t_j \rightarrow t_{j+1}\), então \(t_{j+1} = t_j\subpos{r}{p}\) contém \(r\), e \(r \rightarrow_R^+ t_{j+1}\). \qedhere
+		\end{itemize}
+	\end{proof}
+
+	Como \(\rightarrow_R\) é finitamente ramificada, o lema leva a um procedimento de decisão (Teorema 5.1.9): geram-se as reduções a partir dos lados direitos até encontrar uma testemunha de (2) ou esgotá-las. Esse argumento de computabilidade não foi formalizado.
+
+%-----------------------------------------------------------------------
+\subsection{Ordens de redução}
+%-----------------------------------------------------------------------
+
+	Para provar que \(R\) termina, basta achar uma ordem bem fundada \(>\) com \(s > t\) sempre que \(s \rightarrow_R t\). Queremos, no entanto, verificar apenas as regras, e para isso a ordem precisa ser compatível com contextos e substituições.
+
+	\begin{definition}[5.2.1]
+		Uma ordem estrita \(>\) sobre termos é uma {\em ordem de reescrita} se é uma relação de reescrita, isto é, compatível com operações e fechada por substituições. Uma {\em ordem de redução} é uma ordem de reescrita bem fundada.
+	\end{definition}
+
+	Pelo que vimos na Seção 4.2, a compatibilidade com operações equivale à compatibilidade com contextos: \(s_1 > s_2\) implica \(t\subpos{s_1}{p} > t\subpos{s_2}{p}\).
+
+	\begin{theorem}[5.2.3; \isa{terminating_iff_reduction_order}]
+		\label{term:5.2.3}
+		Um SRT \(R\) termina sse existe uma ordem de redução \(>\) com \(l > r\) para toda regra \(l \rightarrow r \in R\).
+	\end{theorem}
+	\begin{proof}
+		Se \(R\) termina, \(\rightarrow_R^+\) é uma ordem de redução que contém \(R\): é transitiva, irreflexiva e bem fundada porque \(\rightarrow_R\) termina, e é uma relação de reescrita porque \(\rightarrow_R\) é. Reciprocamente, \(\rightarrow_R\) é a menor relação de reescrita que contém \(R\) (Exercício 4.5), logo \({\rightarrow_R} \subseteq {>}\), e \(\rightarrow_R\) é bem fundada porque \(>\) é.
+	\end{proof}
+
+	\begin{remark}[5.2.2]
+		Comparar termos pelo tamanho, \(s > t\) sse \(|s| > |t|\), dá uma ordem bem fundada e compatível com operações, mas não fechada por substituições: \(|f(f(x, x), y)| = 5 > 3 = |f(y, y)|\), porém as duas instâncias por \(\{y \mapsto f(x, x)\}\) coincidem.
+	\end{remark}
+
+	Uma ordem de redução é {\em total sobre termos fechados} se quaisquer dois termos fechados distintos são comparáveis.
+
+%-----------------------------------------------------------------------
+\subsection{O método da interpretação}
+%-----------------------------------------------------------------------
+
+	Em vez de comparar os termos diretamente, comparamos seus valores numa \(\Sigma\)-álgebra \(\alg{A}\) munida de uma ordem bem fundada \(>\). Como os termos da formalização não são restritos a uma assinatura, \(\alg{A}\) deve interpretar todo símbolo em toda aridade. Uma {\em valoração} é uma função \(\alpha\) das variáveis em \(A\), e \(\alpha(t)\) é o valor de \(t\) em \(\alg{A}\); pelo Lema 3.3.1, as valorações correspondem aos homomorfismos \(\terms{\Sigma}{V} \rightarrow \alg{A}\) do livro.
+
+	\begin{definition}[5.3.1, 5.3.2]
+		Escrevemos \(s >_{\alg{A}} t\) se \(\alpha(s) > \alpha(t)\) para toda valoração \(\alpha\). A interpretação \(f^{\alg{A}}\) é {\em monótona} se \(a > b\) implica \(f^{\alg{A}}(\ldots, a, \ldots) > f^{\alg{A}}(\ldots, b, \ldots)\), para argumentos em \(A\).
+	\end{definition}
+
+	\begin{theorem}[5.3.3; \isa{interp_order_reduction_order}]
+		\label{term:5.3.3}
+		Se \(A \neq \emptyset\), \(>\) é uma ordem estrita bem fundada em \(A\) e todas as interpretações são monótonas, então \(>_{\alg{A}}\) é uma ordem de redução.
+	\end{theorem}
+	\begin{proof}
+		\(>_{\alg{A}}\) é uma ordem estrita porque \(>\) é; a irreflexividade usa uma valoração constante, que existe porque \(A \neq \emptyset\). Uma cadeia infinita \(s_1 >_{\alg{A}} s_2 >_{\alg{A}} \cdots\) daria, para essa valoração, uma cadeia infinita em \(A\). A compatibilidade com operações segue da monotonia, pois \(\alpha(f(\ldots, s, \ldots)) = f^{\alg{A}}(\ldots, \alpha(s), \ldots)\). Por fim, \(\alpha(\sigma t) = \alpha'(t)\) para a valoração \(\alpha'(x) := \alpha(\sigma(x))\), o que dá o fecho por substituições.
+	\end{proof}
+
+	\paragraph{Ordens polinomiais.} Numa {\em interpretação polinomial} (Definição 5.3.4), o domínio é um conjunto não vazio \(A\) de inteiros positivos, cada símbolo \(f\) de aridade \(n\) é interpretado por um polinômio \(P_f \in \mathbb{N}[X_1, \ldots, X_n]\), e \(A\) é fechado pelos \(P_f\). Ela é {\em monótona} (Definição 5.3.6) se cada \(P_f\) depende de todas as suas indeterminadas, isto é, tem um monômio com coeficiente não nulo em que \(X_i\) ocorre. Na formalização, os polinômios são expressões formadas por indeterminadas, constantes, somas e produtos. Como os coeficientes são naturais, nada se cancela, e ``depender de \(X_i\)'' pode ser lido na própria expressão.
+
+	\begin{lemma}[5.3.7; \isa{monotone_algebra_poly_algebra}]
+		\label{term:5.3.7}
+		As funções \(f^{\alg{A}}\) de uma interpretação polinomial monótona são monótonas.
+	\end{lemma}
+	\begin{proof}
+		Mostramos, por indução na expressão \(P\), que se \(P\) depende de \(X_i\), os argumentos são positivos, \(a_i > b_i\) e \(a_j = b_j\) para \(j \neq i\), então \(P(\vec a) > P(\vec b)\). Toda expressão é monótona (não estritamente) em cada argumento, e uma expressão não nula é positiva em argumentos positivos. Numa soma, uma parcela cresce estritamente e a outra não decresce. Num produto \(PQ\) em que \(P\) depende de \(X_i\) e \(Q\) não é nulo, \(P(\vec a) > P(\vec b)\) e \(Q(\vec a) \geq Q(\vec b) > 0\), logo \(P(\vec a)Q(\vec a) > P(\vec b)Q(\vec b)\).
+	\end{proof}
+
+	Pelo \Cref{term:5.3.3}, uma interpretação polinomial monótona induz uma ordem de redução \(>_{\alg{A}}\) (\isa{poly_order_reduction_order}), chamada {\em ordem polinomial}.
+
+	\begin{remark}[5.3.9; \isa{R_5_3_9_terminating}]
+		O sistema \(\{x \odot (y \oplus z) \rightarrow (x \odot y) \oplus (x \odot z),\ (x \oplus y) \oplus z \rightarrow x \oplus (y \oplus z)\}\) termina. Com \(A = \mathbb{N} - \{0, 1\}\), \(P_\oplus = 2X + Y + 1\) e \(P_\odot = XY\), os lados esquerdo e direito da primeira regra valem \(2xy + xz + x\) e \(2xy + xz + 1\), e os da segunda, \(4x + 2y + z + 3\) e \(2x + 2y + z + 2\); como \(x \geq 2\), cada lado esquerdo é maior. Na formalização, os símbolos usados em outras aridades são interpretados por \(X_1 + \cdots + X_n + 2\).
+	\end{remark}
+
+	A Proposição 5.3.10 (cota duplamente exponencial para o comprimento das reduções) e os Exemplos 5.3.11 e 5.3.12 não foram formalizados.
+
+%-----------------------------------------------------------------------
+\subsection{Ordens de simplificação e o Teorema de Kruskal}
+%-----------------------------------------------------------------------
+
+	O segundo método substitui a exigência de boa fundação por uma propriedade sintática, a de que todo termo é maior que seus subtermos. Para mostrar que isso basta, precisamos do Teorema de Kruskal.
+
+	\begin{definition}[5.4.1]
+		Uma {\em ordem de simplificação} é uma ordem de reescrita \(>\) com a {\em propriedade do subtermo}: \(s \supt t\) implica \(s > t\).
+	\end{definition}
+
+	Basta verificar a propriedade para argumentos: se há infinitas variáveis, uma ordem de reescrita com \(f(x_1, \ldots, x_n) > x_i\) para variáveis distintas \(x_1, \ldots, x_n\) tem a propriedade do subtermo (Exercício 5.13; \isa{subterm_propertyI}). De fato, instanciando as variáveis obtemos \(f(t_1, \ldots, t_n) > t_i\), e por transitividade \(s > t\) para todo \(s \supt t\).
+
+	\begin{definition}[5.4.2]
+		O {\em mergulho homeomórfico} \(\emb\) é a menor relação tal que
+		\begin{enumerate}
+			\item \(x \emb x\) para toda variável \(x\);
+			\item \(f(s_1, \ldots, s_n) \emb f(t_1, \ldots, t_n)\) se \(s_i \emb t_i\) para todo \(i\);
+			\item \(f(s_1, \ldots, s_n) \emb t\) se \(s_j \emb t\) para algum \(j\).
+		\end{enumerate}
+	\end{definition}
+
+	A relação \(\emb\) é reflexiva e transitiva e contém \(\supteq\). Além disso, \(s \emb t\) implica \(|t| \leq |s|\), com igualdade só se \(s = t\); logo \(\emb\) é antissimétrica, e portanto uma ordem parcial (\isa{emb_antisym}).
+
+	\begin{definition}[5.4.3]
+		Seja \(\succeq\) uma ordem parcial em \(A\). Uma sequência \(a_1, a_2, \ldots\) é {\em boa} se \(a_i \preceq a_j\) para alguns \(i < j\), e {\em ruim} caso contrário. A ordem \(\succeq\) é uma {\em boa ordem parcial} (wpo) se toda sequência infinita em \(A\) é boa.
+	\end{definition}
+
+	Toda wpo é bem fundada: numa cadeia \(a_1 \succ a_2 \succ \cdots\) temos \(a_i \succ a_j\) para \(i < j\), e a cadeia seria ruim.
+
+	\begin{lemma}[5.4.4; \isa{almost_full_on_ascending}]
+		\label{term:5.4.4}
+		Se toda sequência infinita em \(A\) é boa, toda sequência infinita em \(A\) tem uma subsequência infinita crescente \(a_{i_1} \preceq a_{i_2} \preceq \cdots\).
+	\end{lemma}
+	\begin{proof}
+		Chamamos \(m\) de {\em terminal} se não existe \(n > m\) com \(a_m \preceq a_n\). Se houvesse infinitos índices terminais \(m_1 < m_2 < \cdots\), a sequência \(a_{m_1}, a_{m_2}, \ldots\) seria ruim. Logo existe \(p\) tal que nenhum \(n \geq p\) é terminal. Tome \(i_1 := p\) e, dado \(i_k \geq p\), escolha \(i_{k+1} > i_k\) com \(a_{i_k} \preceq a_{i_{k+1}}\).
+	\end{proof}
+
+	\begin{lemma}[5.4.5; \isa{almost_full_on_lists}]
+		\label{term:5.4.5}
+		Se \(\succeq\) é uma wpo em \(A\), a ordem componente a componente é uma wpo em \(A^n\).
+	\end{lemma}
+	\begin{proof}
+		Por indução em \(n\); o caso \(n = 0\) é trivial. Dada uma sequência em \(A^{n+1}\), o \Cref{term:5.4.4} dá uma subsequência em que as primeiras componentes formam uma cadeia crescente. Pela hipótese de indução, as caudas dessa subsequência formam uma sequência boa, e por transitividade as primeiras componentes dos dois índices obtidos também estão em ordem.
+	\end{proof}
+
+	O livro enuncia o lema para produtos \(A_1 \times \cdots \times A_n\) de wpos distintas; a formalização trata apenas da potência \(A^n\), que é o caso usado a seguir.
+
+	\begin{theorem}[5.4.6, Teorema de Kruskal; \isa{kruskal}, \isa{kruskal_wpo}]
+		\label{term:kruskal}
+		Se \(\Sigma\) e \(X\) são finitos, \(\emb\) é uma wpo em \(\terms{\Sigma}{X}\).
+	\end{theorem}
+	\begin{proof}
+		Suponha que existe uma sequência ruim. Construímos uma {\em sequência ruim minimal} \(t_1, t_2, \ldots\): dados \(t_1, \ldots, t_n\) que se estendem a uma sequência ruim, \(t_{n+1}\) é um termo de tamanho mínimo tal que \(t_1, \ldots, t_{n+1}\) ainda se estende a uma sequência ruim. A sequência \(t_1, t_2, \ldots\) é ruim, pois cada par \(t_i, t_j\) já aparece numa sequência ruim. E é minimal: se \(g_1, g_2, \ldots\) é ruim e \(g_i = t_i\) para \(i < k\), então \(|t_k| \leq |g_k|\).
+
+		(1) Seja \(S\) o conjunto dos argumentos dos termos \(t_i\). Afirmamos que \(\emb\) é uma wpo em \(S\). Seja \(s_1, s_2, \ldots\) uma sequência ruim em \(S\), com \(s_j\) argumento de \(t_{\varphi(j)}\), e escolha \(j_0\) com \(\varphi(j_0)\) mínimo; seja \(k := \varphi(j_0)\). A sequência
+			\[t_1, \ldots, t_{k-1}, s_{j_0}, s_{j_0+1}, \ldots\]
+		coincide com \(t\) antes de \(k\) e tem \(|s_{j_0}| < |t_k|\), logo é boa, pela minimalidade. Não pode haver \(t_i \trianglelefteq_{\mathit{emb}} t_j\) com \(i < j < k\), nem \(s_i \trianglelefteq_{\mathit{emb}} s_j\) com \(i < j\), pois \(t\) e \(s\) são ruins. Resta \(t_i \trianglelefteq_{\mathit{emb}} s_j\) com \(i < k\). Mas \(s_j \vartriangleleft t_{\varphi(j)}\) e \(k \leq \varphi(j)\), pela escolha de \(j_0\); então \(t_i \trianglelefteq_{\mathit{emb}} t_{\varphi(j)}\) com \(i < \varphi(j)\), absurdo.
+
+		(2) Como \(\Sigma\) e \(X\) são finitos, infinitos \(t_i\) têm a mesma raiz, digamos para \(i_1 < i_2 < \cdots\). Se a raiz é uma variável, \(t_{i_1} = t_{i_2}\), e a sequência é boa. Se é um símbolo \(f\) de aridade \(n\), então \(t_{i_j} = f(s^{(j)}_1, \ldots, s^{(j)}_n)\), e pelo \Cref{term:5.4.5} aplicado a \(S\) existem \(\nu < \mu\) com \(s^{(\nu)}_l \trianglelefteq_{\mathit{emb}} s^{(\mu)}_l\) para todo \(l\). Logo \(t_{i_\nu} \trianglelefteq_{\mathit{emb}} t_{i_\mu}\), contradizendo, mais uma vez, que \(t\) é ruim.
+	\end{proof}
+
+	No passo (1), o livro toma \(k\) como o índice do termo que contém \(s_1\) e descarta os elementos que caem em \(t_1, \ldots, t_{k-1}\). Escolher o menor índice \(\varphi(j_0)\) torna esse descarte desnecessário.
+
+	\begin{lemma}[5.4.7; \isa{simplification_order_emb}]
+		\label{term:5.4.7}
+		Se \(>\) é uma ordem de simplificação, então \(s \emb t\) implica \(s \geq t\).
+	\end{lemma}
+	\begin{proof}
+		Por indução em \(s \emb t\). No caso 1, \(s = t\). No caso 2, \(s_i \geq t_i\) para todo \(i\), e trocando um argumento de cada vez obtemos \(f(s_1, \ldots, s_n) \geq f(t_1, \ldots, t_n)\), pela compatibilidade com operações. No caso 3, \(s_j \geq t\) e, pela propriedade do subtermo, \(s > s_j\).
+	\end{proof}
+
+	\begin{theorem}[5.4.8; \isa{simplification_order_no_chain}]
+		\label{term:5.4.8}
+		Se \(\Sigma\) é finito e \(>\) é uma ordem de simplificação, não existe cadeia infinita \(t_1 > t_2 > \cdots\) em \(\terms{\Sigma}{V}\).
+	\end{theorem}
+	\begin{proof}
+		(1) \(\vars{t_1} \supseteq \vars{t_2} \supseteq \cdots\). Se \(x \in \vars{t_{i+1}} - \vars{t_i}\), seja \(\sigma := \{x \mapsto t_i\}\). Então \(t_i = \sigma t_i > \sigma t_{i+1}\), e \(\sigma t_{i+1}\) contém \(t_i\), logo \(\sigma t_{i+1} \geq t_i\) pela propriedade do subtermo. Daí \(t_i > t_i\), absurdo.
+
+		(2) Assim todos os \(t_i\) estão em \(\terms{\Sigma}{\vars{t_1}}\), com \(\Sigma\) e \(\vars{t_1}\) finitos. Pelo Teorema de Kruskal, \(t_i \trianglelefteq_{\mathit{emb}} t_j\) para alguns \(i < j\), e pelo \Cref{term:5.4.7}, \(t_j \geq t_i\). Mas \(t_i > t_j\) por transitividade, absurdo.
+	\end{proof}
+
+	Como os termos da formalização não são restritos a uma assinatura, o teorema é enunciado para cadeias de termos sobre uma assinatura finita. Disso segue a forma usada na prática.
+
+	\begin{corollary}[\isa{simplification_order_terminating}]
+		\label{term:simp-term}
+		Um SRT finito \(R\) contido numa ordem de simplificação termina.
+	\end{corollary}
+	\begin{proof}
+		Pelas condições sobre regras de reescrita (\(\vars{r} \subseteq \vars{l}\)), uma redução que parte de \(t\) só usa símbolos de \(t\) e dos lados direitos de \(R\), que formam um conjunto finito. Como \({\rightarrow_R} \subseteq {>}\) (Exercício 4.5), uma redução infinita seria uma cadeia infinita, o que contradiz o \Cref{term:5.4.8}.
+	\end{proof}
+
+	A recíproca não vale: há sistemas terminantes que nenhuma ordem de simplificação contém.
+
+	\begin{remark}[5.4.9; \isa{no_simplification_order_5_4_9}]
+		Nenhuma ordem de simplificação satisfaz \(f(f(x)) > f(g(f(x)))\): como \(f(g(f(x))) \emb f(f(x))\), o \Cref{term:5.4.7} daria \(f(g(f(x))) \geq f(f(x))\). A terminação desse sistema (Exercício 5.17) não foi formalizada.
+	\end{remark}
+
+	\begin{proposition}[5.4.10; \isa{total_reduction_order_ground_subterm}]
+		Uma ordem de redução total sobre termos fechados tem a propriedade do subtermo para termos fechados.
+	\end{proposition}
+	\begin{proof}
+		Sejam \(t\) fechado e \(p \neq \epsilon\). Então \(t \neq t\termpos{p}\), e se não valesse \(t > t\termpos{p}\), pela totalidade valeria \(t\termpos{p} > t\). Pela compatibilidade com contextos, obteríamos a cadeia infinita \(t = t\subpos{t\termpos{p}}{p} > t\subpos{t}{p} > t\subpos{t\subpos{t}{p}}{p} > \cdots\).
+	\end{proof}
+
+	\paragraph{Ordens polinomiais de simplificação.} Na Seção 5.4.1, os símbolos são interpretados por polinômios reais sobre um domínio \(A \subseteq \mathbb{R}\), com três condições: \(A\) é fechado pelos polinômios, estes são estritamente monótonos e satisfazem \(P_f(\ldots, a, \ldots) > a\) (Definição 5.4.11). A ordem induzida já não é bem fundada por construção, mas é uma ordem de simplificação, e portanto bem fundada sobre assinaturas finitas, pelo \Cref{term:5.4.8}. A prova não usa que as interpretações são polinômios, e o resultado formalizado vale para interpretações quaisquer.
+
+	\begin{theorem}[\isa{interp_order_simplification_order}]
+		Se \(A \neq \emptyset\), \(>\) é uma ordem estrita em \(A\), as interpretações são monótonas e \(f^{\alg{A}}(\ldots, a, \ldots) > a\) para argumentos em \(A\), então \(>_{\alg{A}}\) é uma ordem de simplificação.
+	\end{theorem}
+	\begin{proof}
+		A prova do \Cref{term:5.3.3} mostra, sem usar a boa fundação, que \(>_{\alg{A}}\) é uma ordem de reescrita. Se \(s \supt t\), então \(s = f(\ldots, u, \ldots)\) com \(u \supteq t\), e \(\alpha(s) > \alpha(u) \geq \alpha(t)\), por indução em \(s\).
+	\end{proof}
+
+%-----------------------------------------------------------------------
+\subsection{Ordens recursivas de caminhos}
+%-----------------------------------------------------------------------
+
+	Seja \(>\) uma ordem estrita sobre os símbolos de função, a {\em precedência}.
+
+	\begin{definition}[5.4.12]
+		A {\em ordem lexicográfica de caminhos} \(\lpo\) é definida por: \(s \lpo t\) sse
+		\begin{itemize}
+			\item[(LPO1)] \(t \in \vars{s}\) e \(s \neq t\); ou
+			\item[(LPO2)] \(s = f(s_1, \ldots, s_m)\), \(t = g(t_1, \ldots, t_n)\) e
+			\begin{itemize}
+				\item[(LPO2a)] \(s_i \geq_{\mathit{lpo}} t\) para algum \(i\); ou
+				\item[(LPO2b)] \(f > g\) e \(s \lpo t_j\) para todo \(j\); ou
+				\item[(LPO2c)] \(f = g\), \(s \lpo t_j\) para todo \(j\), e existe \(i\) com \(s_1 = t_1, \ldots, s_{i-1} = t_{i-1}\) e \(s_i \lpo t_i\).
+			\end{itemize}
+		\end{itemize}
+	\end{definition}
+
+	O livro define \(\lpo\) por recursão em \(|s| + |t|\); a formalização usa uma definição indutiva, que dá a mesma relação.
+
+	\begin{theorem}[5.4.14; \isa{lpo_simplification_order}]
+		\label{term:5.4.14}
+		Para toda precedência \(>\), \(\lpo\) é uma ordem de simplificação.
+	\end{theorem}
+	\begin{proof}
+		(1) Por indução em \(s \lpo t\), \(\vars{s} \supseteq \vars{t}\). Em particular, nenhuma variável é maior que um termo.
+
+		(2) {\em Transitividade}: \(r \lpo s \lpo t\) implica \(r \lpo t\), por indução em \(|r| + |s| + |t|\). Se \(t = x\), então \(x \in \vars{s} \subseteq \vars{r}\) e \(r \neq x\), logo vale (LPO1). Senão \(r = f(\ldots)\), \(s = g(\ldots)\) e \(t = h(\ldots)\). Se \(r \lpo s\) é caso de (LPO2a), \(r_i \geq_{\mathit{lpo}} s \lpo t\), e a hipótese de indução dá \(r_i \lpo t\). Se \(s \lpo t\) é caso de (LPO2a), \(r \lpo s_i \geq_{\mathit{lpo}} t\), e \(r \lpo s_i\) porque \(r \lpo s\) é caso de (LPO2b) ou (LPO2c). Nos demais casos, \(r \lpo t_j\) para todo \(j\), pela hipótese de indução, e \(f \geq g \geq h\). Se \(f > h\), vale (LPO2b). Caso contrário, \(f = g = h\), e as duas comparações lexicográficas se combinam: na menor das duas posições em que os argumentos diferem, ou já vale \(r_i \lpo t_i\), ou, se as posições coincidem, isso vem da hipótese de indução para \(r_i \lpo s_i \lpo t_i\).
+
+		(3) {\em Propriedade do subtermo}: \(f(\ldots, s, \ldots) \lpo s\) por (LPO2a), e por indução \(s \lpo t\) sempre que \(s \supt t\).
+
+		(4) {\em Fecho por substituições}, por indução em \(s \lpo t\). No caso (LPO1), \(s \supt x\), logo \(\sigma s \supt \sigma(x)\), e usamos (3). Os outros casos seguem diretamente da hipótese de indução.
+
+		(5) {\em Compatibilidade}: se \(s \lpo t\), então \(f(\ldots, s, \ldots) \lpo f(\ldots, t, \ldots)\) por (LPO2c). Pela propriedade do subtermo e por transitividade, o lado esquerdo é maior que cada argumento do lado direito.
+
+		(6) {\em Irreflexividade}, por indução em \(s\). (LPO1) e (LPO2b) não se aplicam a \(s \lpo s\), e (LPO2c) daria \(s_i \lpo s_i\). Se \(s \lpo s\) fosse caso de (LPO2a), então \(s_i \geq_{\mathit{lpo}} s\), com \(s_i \neq s\) pelo tamanho; e de \(s \lpo s_i\) viria \(s_i \lpo s_i\) por transitividade.
+	\end{proof}
+
+	\begin{remark}[5.4.13]
+		Com \(i > f > e\), valem \(f(e, x) \lpo x\), \(i(e) \lpo e\), \(i(f(x, y)) \lpo f(i(y), i(x))\) e \(f(f(x, y), z) \lpo f(x, f(y, z))\). As quatro comparações estão formalizadas.
+	\end{remark}
+
+	Ao contrário das ordens polinomiais, as ordens lexicográficas de caminhos provam a terminação de sistemas cujas reduções não são limitadas por nenhuma função primitiva recursiva.
+
+	\begin{remark}[5.4.15; \isa{R_ack_terminating}]
+		O sistema de Ackermann \(\{a(0, y) \rightarrow s(y),\ a(s(x), 0) \rightarrow a(x, s(0)),\ a(s(x), s(y)) \rightarrow a(x, a(s(x), y))\}\) termina. Com a precedência \(a > s\), cada regra é orientada por \(\lpo\): a primeira por (LPO2b), e as outras por (LPO2c), pois \(s(x) \lpo x\); na terceira, \(a(s(x), s(y)) \lpo a(s(x), y)\) também é caso de (LPO2c). Concluímos pelo \Cref{term:simp-term}.
+	\end{remark}
+
+	A ordem de caminhos multiconjunto e as ordens com status (Exemplo 5.4.17) são apenas mencionadas no livro e não foram formalizadas.
+
+%-----------------------------------------------------------------------
+\subsection{Ordens de Knuth--Bendix}
+%-----------------------------------------------------------------------
+
+	A ordem de Knuth--Bendix compara primeiro os pesos dos termos e só depois, como \(\lpo\), as raízes e os argumentos. Como os termos da formalização não têm aridades fixas, um símbolo do livro corresponde a um par \((f, n)\) formado por um símbolo e uma aridade, e a precedência e os pesos são definidos sobre esses pares; a raiz de \(f(t_1, \ldots, t_n)\) é \((f, n)\).
+
+	Seja \(w\) uma função peso sobre os símbolos, com valores reais não negativos, e seja \(w_0\) o peso comum das variáveis. O peso de um termo é a soma dos pesos de todas as suas ocorrências de símbolos e variáveis:
+		\[w(x) := w_0, \qquad w(f(t_1, \ldots, t_n)) := w(f) + w(t_1) + \cdots + w(t_n).\]
+	Escrevemos \(|t|_x\) para o número de ocorrências de \(x\) em \(t\). A função \(w\) é {\em admissível} para \(>\) se \(w_0 > 0\), \(w(c) \geq w_0\) para toda constante \(c\), e todo símbolo unário de peso \(0\) é maior que todos os outros símbolos.
+
+	\begin{definition}[5.4.18]
+		\(s \kbo t\) sse \(|s|_x \geq |t|_x\) para toda variável \(x\) e
+		\begin{itemize}
+			\item[(KBO1)] \(w(s) > w(t)\); ou
+			\item[(KBO2)] \(w(s) = w(t)\) e
+			\begin{itemize}
+				\item[(KBO2a)] \(s = f^n(x)\) e \(t = x\), com \(f\) unário de peso \(0\) e \(n > 0\); ou
+				\item[(KBO2b)] \(s = f(s_1, \ldots, s_m)\), \(t = g(t_1, \ldots, t_n)\) e \(f > g\); ou
+				\item[(KBO2c)] \(s = f(s_1, \ldots, s_m)\), \(t = f(t_1, \ldots, t_m)\), e existe \(i\) com \(s_1 = t_1, \ldots, s_{i-1} = t_{i-1}\) e \(s_i \kbo t_i\).
+			\end{itemize}
+		\end{itemize}
+	\end{definition}
+
+	A condição sobre as variáveis é necessária: sem ela, a ordem não seria fechada por substituições (\Cref{term:5.4.24}). A condição sobre os símbolos unários de peso \(0\) também é.
+
+	\begin{proposition}[5.4.19; \isa{kbo_no_subterm_property}]
+		Se \(w(f) = 0\) para um símbolo unário \(f\) e \(f \not> g\) para algum símbolo \(g \neq f\), então \(f(t) \not>_{\mathit{kbo}} t\) para todo termo \(t\) com raiz \(g\). Logo a ordem não tem a propriedade do subtermo.
+	\end{proposition}
+	\begin{proof}
+		Como \(w(f(t)) = w(t)\), (KBO1) não se aplica; (KBO2a) exige \(t\) variável, (KBO2b) exige \(f > g\), e (KBO2c) exige a mesma raiz.
+	\end{proof}
+
+	Fixamos agora uma função peso admissível.
+
+	\begin{lemma}[5.4.21]
+		\label{term:5.4.21}
+		\leavevmode
+		\begin{enumerate}
+			\item \(w(t) \geq w_0 > 0\) para todo termo \(t\).
+			\item Se \(t\) é subtermo próprio de \(s\) e \(w(s) = w(t)\), então \(s = f^k(t)\) com \(k > 0\), onde \(f\) é o único símbolo unário de peso \(0\).
+			\item \(x \kbo s\) não vale para nenhuma variável \(x\).
+			\item Se \(s \neq x\) contém \(x\), então \(s \kbo x\).
+		\end{enumerate}
+	\end{lemma}
+	\begin{proof}
+		(1) Todo termo contém uma variável ou uma constante. (2) Por indução em \(s = f(s_1, \ldots, s_n)\), com \(t\) subtermo de algum \(s_i\). Se \(n > 1\), o peso dos outros argumentos é positivo, e \(w(s) > w(s_i) \geq w(t)\); se \(n = 1\) e \(w(f) > 0\), também \(w(s) > w(t)\). Logo \(s = f(s_1)\) com \(w(f) = 0\), e concluímos pela hipótese de indução, a menos que \(s_1 = t\). Pela admissibilidade, há no máximo um símbolo unário de peso \(0\), pois dois deles seriam maiores um que o outro. (3) Pela condição sobre as variáveis e por (1), só caberia (KBO1), com \(w(s) < w_0\), o que contradiz (1). (4) É um caso da propriedade do subtermo, provada abaixo.
+	\end{proof}
+
+	Na formalização, a propriedade do subtermo é obtida diretamente de (1) e (2): se \(s \supt t\), a condição sobre as variáveis vale e \(w(s) \geq w(t)\). Se \(w(s) > w(t)\), vale (KBO1). Senão, \(s = f^k(t)\), e \(f^k(t) \kbo t\) se prova por indução em \(t\): (KBO2a) se \(t\) é variável; (KBO2b) se a raiz de \(t\) é diferente de \(f\), pois \(f\) é maior que todos os outros símbolos; e (KBO2c), pela hipótese de indução, se \(t = f(t')\).
+
+	\begin{theorem}[5.4.20; \isa{kbo_simplification_order}]
+		\label{term:5.4.20}
+		Se \(w\) é admissível para \(>\), então \(\kbo\) é uma ordem de simplificação.
+	\end{theorem}
+
+	A prova se divide nos lemas a seguir e na propriedade do subtermo, discutida acima.
+
+	\begin{lemma}[5.4.22]
+		\(\kbo\) é uma ordem estrita.
+	\end{lemma}
+	\begin{proof}
+		{\em Irreflexividade}, por indução em \(s\): (KBO1) e (KBO2a) não se aplicam a \(s \kbo s\), (KBO2b) daria \(f > f\), e (KBO2c), \(s_i \kbo s_i\).
+
+		{\em Transitividade}: sejam \(r \kbo s \kbo t\); provamos \(r \kbo t\) por indução em \(r\). A condição sobre as variáveis é transitiva, e \(w(r) \geq w(s) \geq w(t)\). Se \(w(r) > w(t)\), vale (KBO1). Senão, os pesos são iguais. Se \(t\) é uma variável \(x\), ela ocorre em \(s\), logo em \(r\), e \(r \neq x\) pelo \Cref{term:5.4.21}(3); então \(r \kbo x\) pelo item (4). Senão \(s\) e \(r\) também têm raízes \(g\) e \(f\), com \(f \geq g \geq h\), onde \(h\) é a raiz de \(t\). Se \(f > h\), vale (KBO2b). Caso contrário, \(f = g = h\), e combinamos as comparações lexicográficas como na prova do \Cref{term:5.4.14}, usando a hipótese de indução quando as duas posições coincidem.
+	\end{proof}
+
+	\begin{lemma}[5.4.23]
+		\(\kbo\) é compatível com operações.
+	\end{lemma}
+	\begin{proof}
+		Se \(s \kbo t\), a condição sobre as variáveis passa para \(f(\ldots, s, \ldots)\) e \(f(\ldots, t, \ldots)\). Se \(w(s) > w(t)\), vale (KBO1); senão os pesos são iguais, e vale (KBO2c).
+	\end{proof}
+
+	\begin{lemma}[5.4.24]
+		\label{term:5.4.24}
+		\(\kbo\) é fechada por substituições.
+	\end{lemma}
+	\begin{proof}
+		Seja \(X := \vars{s} \cup \vars{t}\). Para qualquer \(s\),
+			\[|\sigma s|_y = \sum_{x \in X} |s|_x \cdot |\sigma(x)|_y, \qquad w(\sigma s) = w(s) + \sum_{x \in X} |s|_x \cdot (w(\sigma(x)) - w_0).\]
+		Logo, se \(|s|_x \geq |t|_x\) para todo \(x\), a condição sobre as variáveis vale para \(\sigma s\) e \(\sigma t\), e \(w(\sigma s) - w(\sigma t) \geq w(s) - w(t)\), pois \(w(\sigma(x)) \geq w_0\). Seguimos por indução em \(s \kbo t\). Se \(w(\sigma s) > w(\sigma t)\), vale (KBO1). Caso contrário, os pesos são iguais e examinamos o caso de \(s \kbo t\). No caso (KBO2a), \(\sigma s = f^n(\sigma(x))\) e \(\sigma t = \sigma(x)\), e já vimos que \(f^n(u) \kbo u\). Em (KBO2b), as raízes não mudam. Em (KBO2c), usamos a hipótese de indução \(\sigma s_i \kbo \sigma t_i\).
+	\end{proof}
+
+	Como as ordens lexicográficas de caminhos, as de Knuth--Bendix vão além das ordens polinomiais.
+
+	\begin{remark}[5.4.25; \isa{R_5_4_25_terminating}]
+		O sistema \(\{s(x) + (y + z) \rightarrow x + (s(y) + z),\ s(x_1) + (x_2 + (x_3 + x_4)) \rightarrow x_1 + (x_3 + (x_2 + x_4))\}\), cujas reduções não são limitadas por nenhuma função primitiva recursiva, termina. Usamos a ordem de Knuth--Bendix com \(s > +\), \(w(s) = w(+) = 0\) e \(w_0 = 1\): os dois lados de cada regra têm o mesmo peso e as mesmas variáveis, e (KBO2c) se aplica, pois \(s(x) \kbo x\). Na formalização, os símbolos em outras aridades têm peso \(1\), e \(s\) unário é maior que todos os outros.
+	\end{remark}

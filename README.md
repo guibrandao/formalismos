@@ -1,6 +1,6 @@
 # Projeto de Formalização em Isabelle da Disciplina de Formalismos Matemáticos da Computação
 
-Formalização em Isabelle/HOL de resultados dos livros *Term Rewriting and All That*, de Franz Baader e Tobias Nipkow, e *Advanced Topics in Term Rewriting*, de Enno Ohlebusch. A parte de sistemas de redução abstratos (Capítulo 2, incluindo comutação e redução módulo uma equivalência) combina os dois livros; termos e álgebra universal (Capítulo 3), relações de reescrita e unificação (Capítulo 4) e confluência (Capítulo 6) seguem Baader e Nipkow, culminando no Teorema de Birkhoff, na confluência de sistemas ortogonais e no Teorema do Fecho Paralelo de Huet.
+Formalização em Isabelle/HOL de resultados dos livros *Term Rewriting and All That*, de Franz Baader e Tobias Nipkow, e *Advanced Topics in Term Rewriting*, de Enno Ohlebusch. A parte de sistemas de redução abstratos (Capítulo 2, incluindo comutação e redução módulo uma equivalência) combina os dois livros; termos e álgebra universal (Capítulo 3), relações de reescrita e unificação (Capítulo 4), terminação (Capítulo 5) e confluência (Capítulo 6) seguem Baader e Nipkow, culminando no Teorema de Birkhoff, na confluência de sistemas ortogonais e no Teorema do Fecho Paralelo de Huet.
 
 ## Principais resultados
 
@@ -16,6 +16,13 @@ Formalização em Isabelle/HOL de resultados dos livros *Term Rewriting and All 
 | Teoremas 3.4.2, 3.5.6 | Liberdade da álgebra de termos `T(Σ, X)` e do quociente `T(Σ, X)/≈_E` na variedade `V(E)` | `term_algebra_free`, `free_quotient_free` |
 | Teorema 3.5.14 | Teorema de Birkhoff — completude da lógica equacional (`E ⊢ s ≈ t ⟺ E ⊨ s ≈ t`) | `birkhoff`, `derivable_iff_eq_theory` |
 | Teorema 4.5.8 | Existência de unificadores mais gerais (mgu) | `mgu_exists` |
+| Lema 5.1.8 | Não terminação de SRTs finitos com lados direitos fechados | `right_ground_nonterminating_iff` |
+| Teorema 5.2.3 | Um SRT termina sse está contido em alguma ordem de redução | `terminating_iff_reduction_order` |
+| Teorema 5.3.3; Lema 5.3.7 | Ordens de interpretação e ordens polinomiais são ordens de redução | `interp_order_reduction_order`, `poly_order_reduction_order` |
+| Teorema 5.4.6 (Kruskal) | O mergulho homeomórfico é uma boa quase-ordem sobre `T(Σ, X)` com `Σ`, `X` finitos | `kruskal`, `kruskal_wpo` |
+| Lema 5.4.7; Teorema 5.4.8 | Ordens de simplificação contêm o mergulho e são bem fundadas (assinatura finita) | `simplification_order_emb`, `simplification_order_no_chain`, `simplification_order_terminating` |
+| Teorema 5.4.14 | A ordem lexicográfica de caminhos é uma ordem de simplificação (terminação de Ackermann, Ex. 5.4.15) | `lpo_simplification_order`, `R_ack_terminating` |
+| Teorema 5.4.20 | A ordem de Knuth–Bendix é uma ordem de simplificação | `kbo.kbo_simplification_order` |
 | Teorema 6.1.1 | Redução do problema da palavra para termos fechados à confluência de SRTs | `confluence_reduction` |
 | Lema 6.2.3; Teorema 6.2.4 | Lema e Teorema dos Pares Críticos | `critical_pair_lemma`, `critical_pair_theorem` |
 | Corolários 6.2.5, 6.2.6 | Critério de confluência por pares críticos e formas normais em SRTs terminantes | `terminating_confluent_iff_CP_joinable`, `terminating_confluent_iff_CP_normal_forms` |
@@ -39,6 +46,12 @@ As teorias ficam em `thys/` (sessão `Formalismos`, sobre `HOL` e `HOL-Library`)
 | `Term_Rewriting` | Relação de redução, relações de reescrita e SRTs | Seções 3.1, 4.2 |
 | `Universal_Algebra` | Lógica equacional, álgebras, álgebras livres e Teorema de Birkhoff | Seções 3.1–3.5 |
 | `Unification` | Existência de unificadores mais gerais | Seção 4.5 |
+| `Termination` | Subtermos, SRTs com lados direitos fechados e ordens de redução | Seções 5.1.2, 5.2 |
+| `Interpretation_Method` | Ordens de interpretação e ordens polinomiais | Seção 5.3 |
+| `Kruskal` | Boas quase-ordens, mergulho homeomórfico e Teorema de Kruskal | Seção 5.4 |
+| `Simplification_Orders` | Ordens de simplificação e ordens polinomiais sobre os reais | Seções 5.4, 5.4.1 |
+| `LPO` | Ordem lexicográfica de caminhos | Seção 5.4.2 |
+| `KBO` | Ordens de Knuth–Bendix | Seção 5.4.4 |
 | `Confluence` | Pares críticos, linearidade, redução paralela e sistemas ortogonais | Seções 6.1–6.4 |
 | `Parallel_Closed` | Sistemas paralelamente fechados | Seção 6.4 |
 
@@ -66,7 +79,7 @@ O documento fica em `document/`:
 |---|---|
 | `formalismos.tex` | arquivo principal: título, resumo, sumário, capítulos e bibliografia |
 | `preambulo.tex` | pacotes, macros e ambientes de teoremas |
-| `capitulos/` | um arquivo por capítulo (`1-introducao.tex` … `5-confluencia.tex`) |
+| `capitulos/` | um arquivo por capítulo (`1-introducao.tex` … `6-confluencia.tex`) |
 | `referencias.bib` | referências (livros e bibliotecas do Isabelle) |
 | `estilo/` | modelo de documentos da UnB (`template-unb.sty` e logotipo) |
 | `isa_links.py`, `isa-links.tex` | gerador dos links para as teorias e o arquivo gerado |
@@ -79,3 +92,7 @@ latexmk                     # gera formalismos.pdf
 ```
 
 Rode `isa_links.py` sempre que as teorias mudarem, para que os links apontem para as linhas corretas.
+
+## Uso de assistentes de IA
+
+O desenvolvimento das teorias e do documento contou com agentes de IA: Claude (no Claude Code, da Anthropic) e Gemini (no Google Antigravity).

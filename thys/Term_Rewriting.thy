@@ -21,6 +21,12 @@ lemma rstepE:
     and "t = s\<lbrakk>p \<leftarrow> \<sigma> \<cdot> r\<rbrakk>"
   using assms unfolding rstep_def by blast
 
+lemma rstep_mono: "E \<subseteq> F \<Longrightarrow> rstep E \<subseteq> rstep F"
+  unfolding rstep_def by blast
+
+lemma rstep_Un: "rstep (E \<union> F) = rstep E \<union> rstep F"
+  unfolding rstep_def by blast
+
 text \<open>Every identity is a (root) reduction step.\<close>
 
 lemma subset_rstep: "E \<subseteq> rstep E"

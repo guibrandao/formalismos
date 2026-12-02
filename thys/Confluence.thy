@@ -292,12 +292,6 @@ lemma funs_subst_apply: "funs (\<sigma> \<cdot> l) = funs l \<union> (\<Union>x 
 
 subsection \<open>Rewriting with unions and converses of identities\<close>
 
-lemma rstep_mono: "E \<subseteq> F \<Longrightarrow> rstep E \<subseteq> rstep F"
-  unfolding rstep_def by blast
-
-lemma rstep_Un: "rstep (E \<union> F) = rstep E \<union> rstep F"
-  unfolding rstep_def by blast
-
 lemma rstep_converse_sub: "(s, t) \<in> rstep E \<Longrightarrow> (t, s) \<in> rstep (E\<inverse>)"
 proof -
   assume "(s, t) \<in> rstep E"

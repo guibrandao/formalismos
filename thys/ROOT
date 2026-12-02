@@ -16,5 +16,11 @@ session Formalismos = HOL +
     "Unification"
     "Confluence"
     "Parallel_Closed"
+    "Termination"
+    "Interpretation_Method"
+    "Kruskal"
+    "Simplification_Orders"
+    "LPO"
+    "KBO"
   document_files
     "root.tex"

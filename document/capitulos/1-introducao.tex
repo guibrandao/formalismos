@@ -19,12 +19,17 @@
 		\thy{Term_Rewriting} & relação de redução, relações de reescrita e SRTs & \cite{BN98}, 3.1, 4.2 \\
 		\thy{Universal_Algebra} & lógica equacional, álgebras, Teorema de Birkhoff & \cite{BN98}, 3.1--3.5 \\
 		\thy{Unification} & existência de unificadores mais gerais & \cite{BN98}, 4.5 \\
+		\thy{Termination} & ordens de redução, sistemas com lados direitos fechados & \cite{BN98}, 5.1--5.2 \\
+		\thy{Interpretation_Method} & ordens de interpretação e polinomiais & \cite{BN98}, 5.3 \\
+		\thy{Kruskal} & mergulho homeomórfico e Teorema de Kruskal & \cite{BN98}, 5.4 \\
+		\thy{Simplification_Orders} & ordens de simplificação & \cite{BN98}, 5.4 \\
+		\thy{LPO}, \thy{KBO} & ordens lexicográficas de caminhos e de Knuth--Bendix & \cite{BN98}, 5.4 \\
 		\thy{Confluence} & pares críticos, ortogonalidade, redução paralela & \cite{BN98}, 6.1--6.4 \\
 		\thy{Parallel_Closed} & sistemas paralelamente fechados & \cite{BN98}, 6.4 \\
 		\bottomrule
 	\end{tabular}
 	\end{center}
 
-	Além do núcleo da lógica (\texttt{Main}), usamos três teorias da \texttt{HOL-Library}~\cite{HOLLibrary}: \texttt{Multiset}~\cite{HOLMultiset}, em \texttt{Reduction\_Modulo}; e \texttt{FuncSet}~\cite{HOLFuncSet} e \texttt{Countable\_Set}~\cite{HOLCountableSet}, em \texttt{Universal\_Algebra}. As noções relacionais (fechos, inversa, composição, potências, boa fundação) são as da teoria \texttt{Relation} e afins de \texttt{HOL}~\cite{HOLMain}. Os multiconjuntos do Capítulo 2, por outro lado, são definidos do zero em \texttt{Multisets}.
+	Além do núcleo da lógica (\texttt{Main}), usamos quatro teorias da \texttt{HOL-Library}~\cite{HOLLibrary}: \texttt{Multiset}~\cite{HOLMultiset}, em \texttt{Reduction\_Modulo}; \texttt{FuncSet}~\cite{HOLFuncSet} e \texttt{Countable\_Set}~\cite{HOLCountableSet}, em \texttt{Universal\_Algebra}; e \texttt{Infinite\_Set}, em \texttt{Kruskal}. As noções relacionais (fechos, inversa, composição, potências, boa fundação) são as da teoria \texttt{Relation} e afins de \texttt{HOL}~\cite{HOLMain}. Os multiconjuntos do Capítulo 2, por outro lado, são definidos do zero em \texttt{Multisets}.
 
 	Na formalização, os termos não são restritos a uma assinatura, uma substituição é qualquer função de variáveis em termos (sem exigência de domínio finito), e supõe-se, quando necessário, um conjunto infinito de variáveis; essas diferenças em relação ao livro são indicadas nos lugares em que aparecem.
